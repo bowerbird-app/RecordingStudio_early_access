@@ -1,0 +1,30 @@
+<%= helpers.turbo_frame_tag frame_id do %>
+  <%= render FlatPack::Card::Component.new do |card| %>
+    <% card.body do %>
+      <%= render FlatPack::Stack::Component.new(gap: :md) do %>
+        <% if success? %>
+          <%= render FlatPack::Alert::Component.new(style: :success, description: success_message) %>
+        <% else %>
+          <%= render FlatPack::Heading::Component.new(text: heading, level: :h2, size: :lg) %>
+          <% if show_description? %>
+            <%= render FlatPack::Text::Component.new(text: description, style: :muted) %>
+          <% end %>
+          <%= helpers.form_with url: form_path, method: :post, data: { turbo_frame: frame_id }, html: { novalidate: true } do %>
+            <%= helpers.hidden_field_tag :heading, heading %>
+            <%= helpers.hidden_field_tag :description, description.to_s %>
+            <%= helpers.hidden_field_tag :button_text, button_text %>
+            <%= helpers.hidden_field_tag :success_message, success_message %>
+            <%= render FlatPack::EmailInput::Component.new(
+              name: "email",
+              value: submitted_email,
+              label: "Email address",
+              error: error_message,
+              required: true
+            ) %>
+            <%= render FlatPack::Button::Component.new(text: button_text, style: :primary, type: "submit") %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

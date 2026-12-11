@@ -1,0 +1,63 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class SignupComponentTest < ViewComponent::TestCase
+  test "renders default and custom copy" do
+    render_inline RecordingStudioEarlyAccess::Signup::Component.new
+
+    assert_includes rendered_content, "Get early access"
+    assert_includes rendered_content, "Be among the first to get access when we launch."
+    assert_includes rendered_content, "type=\"submit\""
+
+    render_inline RecordingStudioEarlyAccess::Signup::Component.new(
+      heading: "Join the list",
+      description: nil,
+      button_text: "Join",
+      success_message: "You are on the list."
+    )
+
+    assert_includes rendered_content, "Join the list"
+    refute_includes rendered_content, "Be among the first to get access when we launch."
+    assert_includes rendered_content, "Join"
+  end
+
+  test "renders the success message from a registration result" do
+    result = RecordingStudioEarlyAccess::Registration::Result.new(status: :created, registration: nil, error: nil)
+    presented = RecordingStudioEarlyAccess::Signup::Component.presented(
+      "success_message" => "You're on the list."
+    )
+
+    render_inline RecordingStudioEarlyAccess::Signup::Component.new(**presented, result: result)
+
+    assert_includes rendered_content, "You&#39;re on the list."
+    refute_includes rendered_content, "when early access becomes available"
+    refute_includes rendered_content, "&amp;#39;"
+    refute_includes rendered_content, "<form"
+  end
+
+  test "host copy stays plain text when it contains an apostrophe or a tag" do
+    presented = RecordingStudioEarlyAccess::Signup::Component.presented(
+      "heading" => "You're <b>in</b>",
+      "description" => "",
+      "button_text" => "Go",
+      "success_message" => "We'll write"
+    )
+
+    render_inline RecordingStudioEarlyAccess::Signup::Component.new(**presented)
+
+    assert_includes rendered_content, "You&#39;re in"
+    refute_includes rendered_content, "<b>"
+    refute_includes rendered_content, "&amp;#39;"
+  end
+
+  test "renders nothing when collection is disabled" do
+    RecordingStudioEarlyAccess.configuration.enabled = false
+
+    render_inline RecordingStudioEarlyAccess::Signup::Component.new
+
+    assert_equal "", rendered_content.to_s.strip
+  ensure
+    RecordingStudioEarlyAccess.configuration.enabled = true
+  end
+end

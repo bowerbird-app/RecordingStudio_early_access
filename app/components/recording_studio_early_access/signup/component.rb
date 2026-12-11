@@ -1,0 +1,86 @@
+# frozen_string_literal: true
+
+module RecordingStudioEarlyAccess
+  module Signup
+    class Component < ViewComponent::Base
+      FRAME_ID = "recording_studio_early_access_signup"
+      COPY_LIMIT = 200
+      DEFAULT_HEADING = "Get early access"
+      DEFAULT_DESCRIPTION = "Be among the first to get access when we launch."
+      DEFAULT_BUTTON = "Get early access"
+      DEFAULT_SUCCESS = "You're on the list. We'll let you know when early access becomes available."
+
+      attr_reader :heading, :description, :button_text, :success_message, :result
+
+      def initialize(heading: DEFAULT_HEADING, description: DEFAULT_DESCRIPTION, button_text: DEFAULT_BUTTON,
+                     success_message: DEFAULT_SUCCESS, result: nil)
+        super()
+        @heading = heading
+        @description = description
+        @button_text = button_text
+        @success_message = success_message
+        @result = result
+      end
+
+      def self.presented(params)
+        {
+          heading: copy(params, :heading, DEFAULT_HEADING),
+          description: copy(params, :description, DEFAULT_DESCRIPTION, allow_blank: true),
+          button_text: copy(params, :button_text, DEFAULT_BUTTON),
+          success_message: copy(params, :success_message, DEFAULT_SUCCESS)
+        }
+      end
+
+      def self.copy(params, key, default, allow_blank: false)
+        return default unless params.key?(key) || params.key?(key.to_s)
+
+        raw = params[key]
+        raw = params[key.to_s] if raw.nil?
+        plain = ActionController::Base.helpers.strip_tags(raw.to_s)
+        value = CGI.unescapeHTML(plain).squish.truncate(COPY_LIMIT)
+        return if allow_blank && value.blank?
+
+        value.presence || default
+      end
+      private_class_method :copy
+
+      def render?
+        RecordingStudioEarlyAccess.enabled?
+      end
+
+      def success?
+        result&.accepted?
+      end
+
+      def error_message
+        return unless result&.status == :invalid
+
+        result.error
+      end
+
+      def submitted_email
+        return unless result&.status == :invalid
+
+        result.registration&.email
+      end
+
+      def show_description?
+        description.present?
+      end
+
+      def frame_id
+        FRAME_ID
+      end
+
+      def form_path
+        if helpers.respond_to?(:recording_studio_early_access)
+          helpers.recording_studio_early_access.registrations_path
+        elsif helpers.respond_to?(:registrations_path)
+          helpers.registrations_path
+        else
+          RecordingStudioEarlyAccess.registrations_path
+        end
+      end
+    end
+  end
+end

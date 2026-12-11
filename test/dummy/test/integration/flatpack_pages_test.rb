@@ -15,15 +15,7 @@ class FlatpackPagesTest < ActionDispatch::IntegrationTest
   end
 
   test "signed-in dummy pages render after the flatpack bump" do
-    [
-      root_path,
-      docs_install_path,
-      docs_config_path,
-      docs_recordable_types_path,
-      docs_recordings_tree_path,
-      docs_gem_views_path,
-      docs_methods_path
-    ].each do |path|
+    [ root_path ].each do |path|
       get path
 
       assert_response :success, "expected #{path} to render"

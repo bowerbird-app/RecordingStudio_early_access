@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
-GemTemplate::Engine.routes.draw do
-  root "home#index"
+RecordingStudioEarlyAccess::Engine.routes.draw do
+  get "export", to: "registrations#export", as: :export_registrations
+  resources :registrations, only: %i[create destroy]
 end

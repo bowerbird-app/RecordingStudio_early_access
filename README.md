@@ -1,177 +1,169 @@
-# GemTemplate
+# Early access
 
-Internal template for building Rails engine addons on top of Recording Studio 7.
+Collect email addresses before launch, and review them in Recording Studio Admin.
 
-## What's Included
+People submit an email from a form you embed on a public page. The gem stores one row per email address. It does not create accounts, send email, or change how people sign in.
 
-- **Recording Studio** 7 gem pinned and configured
-- **Devise** authentication with a pre-seeded admin user
-- **Workspace**, **Folder**, and **Page** recordables seeded into the dummy host app
-- **FlatPack** UI component library for all views
-- **Dummy app** (`test/dummy/`) with a FlatPack sign-in screen, a home page on Recording Studio's default layout, mounted Recording Studio routes, and FlatPack's built-in rounded theme
+## Install
 
-Authenticated dummy pages use Recording Studio's shared default layout. Controllers opt in with `recording_studio_layout`. The shell is FlatPack's page layout and top nav, plus FlatPack CSS and JS. Devise keeps its own sign-in layout. Dummy `/docs/*` pages stay in the dummy app as a host-app sandbox. They are not the product README.
-
-## Quick Start
-
-### Cursor Cloud Agent (Recommended)
-
-A Cloud Agent boots this repo into a ready-to-use dev environment with no manual steps. The setup lives in `.cursor/`:
-
-- `install.sh` provisions Ruby (pinned by `.ruby-version`), PostgreSQL 16, all gems, the seeded dummy database, and compiled CSS at build time, then fetches Recording Studio skills.
-- `start.sh` starts PostgreSQL on every boot.
-- `environment.json` runs the `rails-server` and `tailwind-watch` terminals and exposes port 3000.
-
-Open port 3000 and sign in at `/users/sign_in`. No environment variables are required — the dummy app's `database.yml` defaults match the provisioned PostgreSQL cluster.
-
-### GitHub Codespaces
-
-1. Click **Code** → **Codespaces** → **Create codespace**
-2. Wait for setup to complete
-3. Run:
-   ```bash
-   cd test/dummy
-   bin/rails db:setup
-   bin/dev
-   ```
-4. Open port 3000 — you'll land on the dummy app home page and can sign in at `/users/sign_in`
-
-The dummy app is intended as a host-app validation surface for authentication, FlatPack rendering, Tailwind source scanning, and Recording Studio route wiring.
-
-Dummy credentials (`test/dummy/config/credentials.yml.enc`) are encrypted with the shared RecordingStudio_* development master key. Set `RAILS_MASTER_KEY` or put that key in `test/dummy/config/master.key` (gitignored). Keep the encrypted file; do not generate a per-repo dummy key.
-
-### Login Credentials
-
-| Field    | Value             |
-|----------|-------------------|
-| Email    | admin@admin.com   |
-| Password | Password          |
-
-The login form is prefilled with these credentials for fast access.
-
-### Useful Routes
-
-- `/` — dummy app home page
-- `/users/sign_in` — Devise sign-in page
-- `/recording_studio` — redirect to `/` while the mounted Recording Studio engine remains data/API-focused
-- `/docs/install`, `/docs/config`, `/docs/recordable_types`, `/docs/recordings_tree`, `/docs/gem_views`, `/docs/methods` — dummy-only starter pages
-
-The home page in `test/dummy/app/views/home/index.html.erb` is a starting point for a minimal demo of the gem's primary behavior. Keep deeper explanations on the dummy docs pages, not in this README.
-
-## Architecture
-
-### Root Recording Pattern
-
-This template follows Recording Studio's root recording pattern:
-
-- **Workspace** is the top-level recordable
-- **Folder** and **Page** demonstrate nested recordables under the workspace root
-- Each configured recordable declares `recording_studio_recordable(...)`; strict declaration validation stays enabled
-- A root `RecordingStudio::Recording` wraps the Workspace
-- `Current.actor` is set from `current_user` (Devise) in `ApplicationController`
-
-### Extending Recording Studio
-
-To add new recordable types:
-
-1. Create your model (e.g., `Page`, `Comment`)
-2. Register it in `config/initializers/recording_studio.rb`:
-   ```ruby
-   RecordingStudio.configure do |config|
-     config.recordable_types = ["Workspace", "YourNewType"]
-   end
-   ```
-3. Declare whether the model can be a root and which parents may contain it:
-   ```ruby
-   class YourNewType < ApplicationRecord
-     recording_studio_recordable label: "Your new type",
-                                 root: false,
-                                 allowed_parent_types: ["Workspace", "Folder"]
-   end
-   ```
-4. Validate declarations and create recordings under the root:
-   ```ruby
-   RecordingStudio.validate_recordable_declarations!
-   root_recording = RecordingStudio.create_root_recording!(workspace, actor: Current.actor)
-   root_recording.record(YourNewType) do |record|
-     record.title = "Example"
-   end
-   ```
-
-### Recordable Declarations
-
-Every configured ActiveRecord recordable type must declare its hierarchy rules. Declarations are required; they are not version-specific.
-
-- `Workspace` declares `root: true`
-- `Folder` and `Page` declare `root: false, allowed_parent_types: ["Workspace", "Folder"]`
-- `config.require_recordable_declarations = true` remains enabled in the dummy app initializer
-
-Useful console checks:
+Add the gem and the Recording Studio Admin stack to the host `Gemfile`. These gems are not on RubyGems:
 
 ```ruby
-RecordingStudio.validate_recordable_declarations!
-RecordingStudio.root_recordable_types
-RecordingStudio.allowed_parent_types_for("Page")
+gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.0.0"
+gem "recording_studio_admin", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.19.1"
+gem "recording_studio_logs", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"
 ```
 
-### Capabilities
+Then:
 
-Capability mixins are opt-in. Installing this gem does not enable mixins on host types.
+```bash
+bundle install
+bin/rails generate recording_studio_early_access:install
+bin/rails generate recording_studio_early_access:migrations
+bin/rails db:migrate
+bin/rails generate flat_pack:install
+```
 
-The dummy Workspace enables Accessible because that addon is bundled:
+Mount the engine if the install generator did not:
 
 ```ruby
-RecordingStudio.enable_capability(:accessible, on: Workspace)
+mount RecordingStudioEarlyAccess::Engine, at: "/recording_studio_early_access"
 ```
 
-The template also ships one example mixin that uses core `include_for`:
+Tailwind has to scan the gem so the form and the admin screens pick up utility classes. FlatPack writes its own sources when you run `bin/rails generate flat_pack:install`. Add the early access sources next to them:
+
+```css
+@source "../../vendor/bundle/**/recording_studio_early_access/app/views/**/*.erb";
+@source "../../vendor/bundle/**/recording_studio_early_access/app/components/**/*.erb";
+```
+
+Rebuild CSS with `bin/rails tailwindcss:build`.
+
+## Configuration
+
+Early access collection is on by default. Turn it off in `config/initializers/recording_studio_early_access.rb`:
 
 ```ruby
-include RecordingStudio::Capabilities::Example.to(label: "dummy workspace")
+RecordingStudioEarlyAccess.configure do |config|
+  config.enabled = false
+end
 ```
 
-`.to` wraps `RecordingStudio::Capabilities.include_for`. It does not add a fourth verb and it does not call `enable_capability` / `set_capability_options` itself. Folder and Page stay without the example mixin.
+`RecordingStudioEarlyAccess.enabled?` is the check hosts should use. When it is false, the public form renders nothing and new submissions return 404. Addresses already collected stay available in Recording Studio Admin.
 
-Use core `RecordingStudio::Hooks` and `RecordingStudio::Services::BaseService`. Do not copy those classes into a new addon.
+The gem does not change the host's authentication.
 
-### FlatPack UI Components
+## Embed the form
 
-All views use FlatPack ViewComponents. Available components include:
+Render the component where a login or signup button would have been:
 
-- `FlatPack::Button::Component` — Buttons (`:primary`, `:secondary`, `:ghost`)
-- `FlatPack::Card::Component` — Cards
-- `FlatPack::Alert::Component` — Alerts (`:success`, `:error`, `:warning`, `:info`)
-- `FlatPack::Badge::Component` — Status badges
-- `FlatPack::Table::Component` — Data tables
-- `FlatPack::TextInput::Component`, `EmailInput`, `PasswordInput` — Form inputs
-- `FlatPack::PageLayout` and `FlatPack::TopNav` — the shared default layout shell
-- `FlatPack::PageTitle::Component` — Page titles
+```erb
+<%= render RecordingStudioEarlyAccess::Signup::Component.new %>
+```
 
-Use the live FlatPack demo app at [flatpack.bowerbird.io](https://flatpack.bowerbird.io/) as the approved UI reference for current shared patterns. Its component table is the fastest way to discover available FlatPack components before introducing new custom UI.
+The form posts inside a Turbo Frame, so the page does not reload. The host page needs Turbo, which Rails provides when `application.js` imports `@hotwired/turbo-rails`. A valid email, including one that was already submitted, shows the success message. An empty or invalid email shows the error on the field. Submitting the same address twice stores one row.
 
-See the [FlatPack README](https://github.com/bowerbird-app/flatpack) for full documentation.
+A public page can show the form only while collection is on, and show login and signup otherwise:
 
-## Tech Stack
+```erb
+<% if RecordingStudioEarlyAccess.enabled? %>
+  <%= render RecordingStudioEarlyAccess::Signup::Component.new %>
+<% else %>
+  <%= render FlatPack::Button::Component.new(text: "Log in", href: new_user_session_path, style: :primary) %>
+  <%= render FlatPack::Button::Component.new(text: "Sign up", href: new_user_registration_path, style: :secondary) %>
+<% end %>
+```
 
-| Component       | Version |
-|-----------------|---------|
-| Ruby            | 3.3+    |
-| Rails           | 8.1+    |
-| PostgreSQL      | 16      |
-| TailwindCSS     | 4       |
-| RecordingStudio | 7 (`>= 7.0, < 8.0` in the gemspec; dummy GitHub tag `v7.0.0`) |
-| Accessible      | dummy GitHub tag `v0.44.1` |
-| Trashable       | dummy GitHub tag `v0.17.0` (`require: false`; Accessible loads kept queries) |
-| Root Switchable | dummy GitHub tag `v0.16.0` |
-| Metrics         | dummy GitHub tag `v0.9.0` |
-| Cache           | dummy GitHub tag `v0.7.0` |
-| FlatPack        | dummy GitHub tag `v0.1.376` (root Gemfile and dummy Gemfile) |
-| Devise          | latest  |
+Use your own login and signup paths. The gem does not provide them.
 
-The dummy Gemfile keeps `github:` sources so Bundler can fetch those gems. The gemspec pins `recording_studio` to `>= 7.0, < 8.0`. FlatPack is not on RubyGems, so the root Gemfile pins it too. Core 7 depends on it.
+## Customise the text
 
-Look up a root with `RecordingStudio.root_recording_for`. It returns `nil` when the root is missing. Create one with `RecordingStudio.create_root_recording!(recordable, actor:)`. Set `config.authorize_write` and pass an actor. Do not set `allow_unauthorized_writes`. The root switcher page also needs Accessible `:view` on the current root. Seeds grant that with `bootstrap_owner_access!`. Use `RecordingStudio::Hooks` and `RecordingStudio::Services::BaseService` from core.
+```erb
+<%= render RecordingStudioEarlyAccess::Signup::Component.new(
+  heading: "Join the list",
+  description: "We will write when it opens.",
+  button_text: "Join",
+  success_message: "You are on the list."
+) %>
+```
 
-## Documentation
+Pass `description: nil` to hide the description. The defaults are:
 
-This README and the dummy app are the source of truth for the Recording Studio addon workflow.
+- Heading: Get early access
+- Description: Be among the first to get access when we launch.
+- Button: Get early access
+- Success: You're on the list. We'll let you know when early access becomes available.
+
+## Recording Studio Admin
+
+Staff review addresses in Site Admin. The host needs an admin root, a grant for each staff member, and the admin engine mounted. This gem registers the Early access section. It does not grant access by itself.
+
+```ruby
+mount RecordingStudioAccessible::Engine, at: "/admin/access"
+recording_studio_admin_for :admin, at: "/admin"
+```
+
+```ruby
+RecordingStudioAdmin.configure do |config|
+  config.audit_log_model = nil
+  config.default_mount_path = "/admin"
+  config.access_recording_resolver = proc { RecordingStudioAccessible.admin_root }
+  config.current_root_recording_resolver = proc { RecordingStudioAccessible.admin_root }
+end
+
+RecordingStudioAccessible.configure do |config|
+  config.admin_root_resolver = proc do
+    RecordingStudio::Recording.kept.find_by(recordable_type: "AdminRoot", parent_recording_id: nil)
+  end
+end
+```
+
+`audit_log_model = nil` skips the admin audit log table. Set a model name instead if the host already uses Recording Studio Logs.
+
+Register the admin root as a recordable and enable the section on that model only:
+
+```ruby
+class AdminRoot < ApplicationRecord
+  recording_studio_recordable label: "Admin", root: true
+  include RecordingStudioAdmin::AllowsAdminSections
+  RecordingStudio.enable_capability(:accessible, on: self)
+
+  recording_studio_admin_sections { section :early_access }
+end
+```
+
+Create the root and grant the first staff member with `create_root_recording!` and `RecordingStudioAccessible.bootstrap_owner_access!`. Later staff get an admin grant on that same root. People who can open Site Admin can see the count and the list. Removing an address and downloading the CSV require an admin grant. Signed-out requests to those actions return 401. Signed-in people without access get 403.
+
+The Early access section shows how many people are waiting, the email addresses and the dates they registered, a search box, a remove action, and a CSV download. Search uses the admin Stimulus controllers. The admin install generator pins them. Add this line to `config/importmap.rb` if that generator has not run:
+
+```ruby
+pin_all_from RecordingStudioAdmin::Engine.root.join("app/javascript/recording_studio_admin/controllers"), under: "controllers/recording_studio_admin", to: "recording_studio_admin/controllers", preload: false
+```
+
+Registered addresses are not available on any public route.
+
+## Dependencies
+
+Tested with:
+
+- recording_studio v7.0.0
+- flat_pack v0.1.376
+- recording_studio_admin v2.19.1
+- recording_studio_logs v0.8.2
+- recording_studio_accessible v0.44.1
+- recording_studio_trashable v0.17.0
+- recording_studio_root_switchable v0.16.0
+- recording_studio_metrics v0.9.0
+- recording_studio_cache v0.7.0
+
+Admin 2.20 and later needs a newer Flatpack than this gem's tested stack. Stay on Admin 2.19.x until the host moves Flatpack and Recording Studio together.
+
+## Upgrade
+
+1.0.0 is the first release of this gem. Hosts that were using the addon template should replace that gem, then:
+
+1. Add `recording_studio_admin` v2.19.1 and `recording_studio_logs` v0.8.2.
+2. Run `bin/rails generate recording_studio_early_access:migrations` and migrate. That creates `recording_studio_early_access_registrations` with a unique index on `email`.
+3. Mount this engine and Recording Studio Admin, add the `AdminRoot` recordable, and grant staff on its root recording.
+4. Set `config.enabled` and render `RecordingStudioEarlyAccess::Signup::Component` on the public page.
+5. Rebuild Tailwind after adding the `@source` lines above.
