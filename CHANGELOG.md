@@ -19,3 +19,5 @@ Hosts moving off the addon template should:
 5. Rebuild Tailwind so the form and admin screens include FlatPack styles.
 
 The gem does not create user accounts and does not change host authentication.
+
+Development and the dummy app lock patched versions of `rack`, `websocket-driver`, `websocket-extensions`, `net-ssh`, and `puma`. `.ruby-version` is 3.3.14.

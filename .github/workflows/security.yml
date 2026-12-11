@@ -28,7 +28,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          # ubuntu-latest only publishes the latest 3.3 patch. .ruby-version is 3.3.6, which 404s there.
+          # ubuntu-latest publishes the current 3.3 patch. .ruby-version names 3.3.14.
           ruby-version: "3.3"
           bundler-cache: true
         env:
@@ -51,7 +51,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          # ubuntu-latest only publishes the latest 3.3 patch. .ruby-version is 3.3.6, which 404s there.
+          # ubuntu-latest publishes the current 3.3 patch. .ruby-version names 3.3.14.
           ruby-version: "3.3"
           bundler-cache: true
         env:
@@ -74,7 +74,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          # ubuntu-latest only publishes the latest 3.3 patch. .ruby-version is 3.3.6, which 404s there.
+          # ubuntu-latest publishes the current 3.3 patch. .ruby-version names 3.3.14.
           ruby-version: "3.3"
           bundler-cache: true
         env:
