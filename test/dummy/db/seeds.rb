@@ -1,0 +1,57 @@
+# This file should ensure the existence of records required to run the application in every environment (production,
+# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
+# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
+
+find_or_record_child = lambda do |recordable, root_recording, parent_recording, actor|
+  RecordingStudio::Recording.kept.find_by(
+    root_recording: root_recording,
+    parent_recording: parent_recording,
+    recordable: recordable
+  ) || RecordingStudio.record!(
+    action: "created",
+    recordable: recordable,
+    root_recording: root_recording,
+    parent_recording: parent_recording,
+    actor: actor
+  ).recording
+end
+
+# Create the admin user
+user = User.find_or_create_by!(email: "admin@admin.com") do |u|
+  u.password = "Password"
+  u.password_confirmation = "Password"
+end
+
+# Create the workspace recordables
+workspace = Workspace.find_or_create_by!(name: "Studio Workspace")
+accessible_workspace = Workspace.find_or_create_by!(name: "Client Workspace")
+private_workspace = Workspace.find_or_create_by!(name: "Private Workspace")
+folder = Folder.find_or_create_by!(name: "Product Docs")
+page = Page.find_or_create_by!(title: "Getting Started")
+
+previous_actor = Current.actor
+Current.actor = user
+
+begin
+  root_recording = RecordingStudio.create_root_recording!(workspace, actor: user)
+  accessible_root_recording = RecordingStudio.create_root_recording!(accessible_workspace, actor: user)
+  private_root_recording = RecordingStudio.create_root_recording!(private_workspace, actor: user)
+
+  folder_recording = find_or_record_child.call(folder, root_recording, root_recording, user)
+
+  find_or_record_child.call(page, root_recording, folder_recording, user)
+
+  # The switcher page requires Accessible :view on the current root.
+  [ root_recording, accessible_root_recording, private_root_recording ].each do |recording|
+    result = RecordingStudioAccessible.bootstrap_owner_access!(recording: recording, actor: user)
+    raise result.error if result.failure?
+  end
+ensure
+  Current.actor = previous_actor
+end
+
+puts "Seeded: admin@admin.com / Password"
+puts "Seeded: Workspace '#{workspace.name}' with root recording ##{root_recording.id}"
+puts "Seeded: Workspace '#{accessible_workspace.name}' with root recording ##{accessible_root_recording.id}"
+puts "Seeded: Workspace '#{private_workspace.name}' with root recording ##{private_root_recording.id}"
+puts "Seeded: Folder '#{folder.name}' and page '#{page.title}'"
