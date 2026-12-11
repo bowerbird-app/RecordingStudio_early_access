@@ -128,7 +128,7 @@ class EarlyAccessTest < ActionDispatch::IntegrationTest
   end
 
   test "site admin can see, search, export, and remove addresses" do
-    sign_in grant_site_admin!(make_user("early-access-admin@example.com"))
+    sign_in grant_site_admin!
     RecordingStudioEarlyAccess::Registration.register("ada.search@example.com")
     RecordingStudioEarlyAccess::Registration.register("bea.search@example.com")
 
@@ -214,7 +214,11 @@ class EarlyAccessTest < ActionDispatch::IntegrationTest
     end
   end
 
-  def grant_site_admin!(user)
+  def grant_site_admin!
+    user = User.find_or_create_by!(email: "admin@admin.com") do |record|
+      record.password = "Password"
+      record.password_confirmation = "Password"
+    end
     Current.actor = user
     admin_root = AdminRoot.find_or_create_by!(name: "Admin")
     recording = RecordingStudio.create_root_recording!(admin_root, actor: user)
