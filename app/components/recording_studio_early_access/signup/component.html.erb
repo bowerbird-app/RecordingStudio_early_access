@@ -1,41 +1,38 @@
 <% body = helpers.capture do %>
   <%= render FlatPack::Stack::Component.new(gap: :md) do %>
-    <% if success? %>
-      <%= render FlatPack::Alert::Component.new(style: :success, description: success_message) %>
-    <% else %>
-      <% if show_heading? %>
-        <%= render FlatPack::Heading::Component.new(text: heading, level: :h2, size: :lg) %>
-      <% end %>
-      <% if show_description? %>
-        <%= render FlatPack::Text::Component.new(text: description, style: :muted) %>
-      <% end %>
-      <%= helpers.form_with url: form_path, method: :post, data: { turbo_frame: frame_id }, html: { novalidate: true } do %>
-        <%= helpers.hidden_field_tag :heading, heading.to_s %>
-        <%= helpers.hidden_field_tag :description, description.to_s %>
-        <%= helpers.hidden_field_tag :button_text, button_text %>
-        <%= helpers.hidden_field_tag :success_message, success_message %>
-        <%= helpers.hidden_field_tag :card, card? %>
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
-          <div class="min-w-0 w-full sm:flex-1">
-            <%= render FlatPack::EmailInput::Component.new(
-              name: "email",
-              value: submitted_email,
-              placeholder: "Email address",
-              aria: { label: "Email address" },
-              error: error_message,
-              required: true,
-              round: true
-            ) %>
-          </div>
-          <%= render FlatPack::Button::Component.new(
-            text: button_text,
-            style: :primary,
-            type: "submit",
-            class: "w-full sm:w-auto shrink-0",
+    <% if show_heading? %>
+      <%= render FlatPack::Heading::Component.new(text: heading, level: :h2, size: :lg) %>
+    <% end %>
+    <% if show_description? %>
+      <%= render FlatPack::Text::Component.new(text: description, style: :muted) %>
+    <% end %>
+    <%= helpers.form_with url: form_path, method: :post, data: { turbo_frame: frame_id }, html: { novalidate: true } do %>
+      <%= helpers.hidden_field_tag :heading, heading.to_s %>
+      <%= helpers.hidden_field_tag :description, description.to_s %>
+      <%= helpers.hidden_field_tag :button_text, button_text %>
+      <%= helpers.hidden_field_tag :success_title, success_title %>
+      <%= helpers.hidden_field_tag :success_message, success_message %>
+      <%= helpers.hidden_field_tag :card, card? %>
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <div class="min-w-0 w-full sm:flex-1">
+          <%= render FlatPack::EmailInput::Component.new(
+            name: "email",
+            value: submitted_email,
+            placeholder: "Email address",
+            aria: { label: "Email address" },
+            error: error_message,
+            required: true,
             round: true
           ) %>
         </div>
-      <% end %>
+        <%= render FlatPack::Button::Component.new(
+          text: button_text,
+          style: :primary,
+          type: "submit",
+          class: "w-full sm:w-auto shrink-0",
+          round: true
+        ) %>
+      </div>
     <% end %>
   <% end %>
 <% end %>
@@ -48,5 +45,37 @@
     <% end %>
   <% else %>
     <%= body %>
+  <% end %>
+  <% if success? %>
+    <%= helpers.content_tag(:div, data: success_modal_data) do %>
+      <%= render FlatPack::Modal::Component.new(id: modal_id, size: :sm) do |modal| %>
+        <% modal.header do %>
+          <h2 class="sr-only"><%= success_title %></h2>
+        <% end %>
+        <% modal.body do %>
+          <%= render FlatPack::EmptyState::Component.new(
+            title: success_title,
+            description: success_message,
+            icon: "check-circle",
+            icon_tone: :success,
+            icon_size: :lg,
+            size: :sm,
+            title_size: :lg,
+            description_size: :md,
+            padding: :none,
+            width: :full
+          ) do |empty| %>
+            <% empty.item do %>
+              <%= render FlatPack::Button::Component.new(
+                text: "Done",
+                style: :primary,
+                type: "button",
+                data: { action: "flat-pack--modal#close" }
+              ) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
   <% end %>
 <% end %>

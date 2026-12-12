@@ -4,23 +4,27 @@ module RecordingStudioEarlyAccess
   module Signup
     class Component < ViewComponent::Base
       FRAME_ID = "recording_studio_early_access_signup"
+      MODAL_ID = "recording_studio_early_access_success"
+      SUCCESS_CONTROLLER = "recording-studio-early-access--success"
       COPY_LIMIT = 200
       DEFAULT_HEADING = "Get early access"
       DEFAULT_DESCRIPTION = "Be among the first to get access when we launch."
       DEFAULT_BUTTON = "Get early access"
+      DEFAULT_SUCCESS_TITLE = "You're on the list"
       DEFAULT_SUCCESS = "You're on the list. We'll let you know when early access becomes available."
       CARD_DISABLED = [false, "false", "0", 0].freeze
 
-      attr_reader :heading, :description, :button_text, :success_message, :result
+      attr_reader :heading, :description, :button_text, :success_title, :success_message, :result
 
       # Hosts set each option by name, including the card and the registration result.
       # rubocop:disable-next Metrics/ParameterLists
       def initialize(heading: DEFAULT_HEADING, description: DEFAULT_DESCRIPTION, button_text: DEFAULT_BUTTON,
-                     success_message: DEFAULT_SUCCESS, card: true, result: nil)
+                     success_title: DEFAULT_SUCCESS_TITLE, success_message: DEFAULT_SUCCESS, card: true, result: nil)
         super()
         @heading = heading
         @description = description
         @button_text = button_text
+        @success_title = success_title
         @success_message = success_message
         @card = card
         @result = result
@@ -31,6 +35,7 @@ module RecordingStudioEarlyAccess
           heading: copy(params, :heading, DEFAULT_HEADING, allow_blank: true),
           description: copy(params, :description, DEFAULT_DESCRIPTION, allow_blank: true),
           button_text: copy(params, :button_text, DEFAULT_BUTTON),
+          success_title: copy(params, :success_title, DEFAULT_SUCCESS_TITLE),
           success_message: copy(params, :success_message, DEFAULT_SUCCESS),
           card: card_enabled?(card_param(params))
         }
@@ -99,6 +104,17 @@ module RecordingStudioEarlyAccess
 
       def frame_id
         FRAME_ID
+      end
+
+      def modal_id
+        MODAL_ID
+      end
+
+      def success_modal_data
+        {
+          controller: SUCCESS_CONTROLLER,
+          "#{SUCCESS_CONTROLLER}-flat-pack--modal-outlet": "##{MODAL_ID}"
+        }
       end
 
       def form_path

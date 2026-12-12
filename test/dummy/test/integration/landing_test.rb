@@ -46,15 +46,18 @@ class LandingTest < ActionDispatch::IntegrationTest
     assert_select ".fp-on-backdrop .fp-hero-title"
     assert_select ".fp-on-backdrop input[name=email]", count: 0
     assert_select "input[name=email]"
+    assert_includes response.body, "recording_studio_early_access/success_controller"
   end
 
   test "a host proc is evaluated in the view" do
     @configuration.landing_subtitle = -> { "Write-up lives at #{main_app.privacy_path}" }
+    @configuration.landing_success_title = -> { "Joined via #{main_app.privacy_path}" }
 
     get RecordingStudioEarlyAccess.landing_path
 
     assert_response :success
     assert_includes response.body, "Write-up lives at /privacy"
+    assert_includes response.body, "Joined via /privacy"
   end
 
   test "without a background image or legal urls the page stays on the default surface" do
@@ -99,8 +102,13 @@ class LandingTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "You&#39;re on the list"
     assert_includes response.body, "turbo-frame"
-    refute_includes response.body, "<form"
+    assert_includes response.body, "<form"
+    assert_includes response.body, 'role="dialog"'
+    assert_includes response.body, 'placeholder="Email address"'
+    assert_includes response.body, ">Done</span>"
     refute_includes response.body, "fp-card"
+    refute_includes response.body, "fp-on-backdrop"
+    refute_includes response.body, email
     assert RecordingStudioEarlyAccess::Registration.exists?(email: email)
   end
 

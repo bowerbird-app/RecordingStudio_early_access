@@ -18,6 +18,8 @@ class SignupComponentTest < ViewComponent::TestCase
     assert_includes rendered_content, "fp-card"
     assert_includes rendered_content, "fp-heading"
     assert_match(/name="card"[^>]*value="true"/, rendered_content)
+    assert_match(/name="success_title"[^>]*value="You&#39;re on the list"/, rendered_content)
+    refute_includes rendered_content, 'role="dialog"'
     refute_includes rendered_content, "<label"
 
     render_inline RecordingStudioEarlyAccess::Signup::Component.new(
@@ -32,18 +34,57 @@ class SignupComponentTest < ViewComponent::TestCase
     assert_includes rendered_content, "Join"
   end
 
-  test "renders the success message from a registration result" do
+  test "a successful registration keeps the form and shows the success dialog" do
     result = RecordingStudioEarlyAccess::Registration::Result.new(status: :created, registration: nil, error: nil)
     presented = RecordingStudioEarlyAccess::Signup::Component.presented(
+      "success_title" => "You're <b>in</b>",
       "success_message" => "You're on the list."
     )
 
     render_inline RecordingStudioEarlyAccess::Signup::Component.new(**presented, result: result)
 
+    assert_includes rendered_content, "You&#39;re in"
+    refute_includes rendered_content, "<b>"
     assert_includes rendered_content, "You&#39;re on the list."
     refute_includes rendered_content, "when early access becomes available"
     refute_includes rendered_content, "&amp;#39;"
-    refute_includes rendered_content, "<form"
+    assert_includes rendered_content, "<form"
+    assert_includes rendered_content, 'placeholder="Email address"'
+    assert_includes rendered_content, 'role="dialog"'
+    assert_includes rendered_content, "fp-empty-state"
+    assert_includes rendered_content, "text-[var(--alert-success-icon-color)]"
+    assert_includes rendered_content, "bg-[var(--modal-surface-color)]"
+    assert_includes rendered_content, ">Done</span>"
+    assert_includes rendered_content, "flat-pack--modal#close"
+    assert_includes rendered_content, 'data-controller="recording-studio-early-access--success"'
+    assert_includes rendered_content,
+                    'data-recording-studio-early-access--success-flat-pack--modal-outlet="#recording_studio_early_access_success"'
+    refute_includes rendered_content, "fp-alert"
+    refute_match(/name="email"[^>]*value="[^"]+"/, rendered_content)
+
+    duplicate = RecordingStudioEarlyAccess::Registration::Result.new(status: :duplicate, registration: nil, error: nil)
+    render_inline RecordingStudioEarlyAccess::Signup::Component.new(**presented, result: duplicate)
+
+    assert_includes rendered_content, 'role="dialog"'
+    assert_includes rendered_content, "You&#39;re in"
+    refute_includes rendered_content, "already"
+  end
+
+  test "an invalid email stays on the field and does not open the dialog" do
+    registration = RecordingStudioEarlyAccess::Registration.new(email: "not-an-email")
+    result = RecordingStudioEarlyAccess::Registration::Result.new(
+      status: :invalid,
+      registration: registration,
+      error: "Enter a valid email address."
+    )
+
+    render_inline RecordingStudioEarlyAccess::Signup::Component.new(result: result)
+
+    assert_includes rendered_content, "Enter a valid email address."
+    assert_includes rendered_content, "not-an-email"
+    assert_includes rendered_content, "<form"
+    refute_includes rendered_content, 'role="dialog"'
+    refute_includes rendered_content, "recording-studio-early-access--success"
   end
 
   test "host copy stays plain text when it contains an apostrophe or a tag" do

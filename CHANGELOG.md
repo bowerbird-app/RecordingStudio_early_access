@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.0
+
+A valid email opens a dialog. The form stays on the page with the address cleared. The dialog title defaults to "You're on the list". The success message is unchanged.
+
+### Upgrade
+
+From 1.2.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.3.0`.
+2. Rebuild Tailwind with `bin/rails tailwindcss:build`.
+3. Set `success_title` or `landing_success_title` when you want a different title. A string is stored. A proc runs in the view.
+
+The other form arguments are unchanged. Invalid emails still show the error on the field. The engine registers its importmap. A second copy of that pin replaces it. Delete a copied signup template so the dialog can render.
+
 ## 1.2.0
 
 The engine root is a public early access page. It is one screen, with a title, a short line of support, the email form, and optional privacy and terms links.

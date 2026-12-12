@@ -62,6 +62,7 @@ class ConfigurationTest < Minitest::Test
     assert_equal "Be among the first to get access when we launch.", @configuration.landing_subtitle
     assert_nil @configuration.landing_background_image
     assert_equal "Get early access", @configuration.landing_button_text
+    assert_equal "You're on the list", @configuration.landing_success_title
     assert_equal "You're on the list. We'll let you know when early access becomes available.",
                  @configuration.landing_success_message
     assert_nil @configuration.landing_privacy_url
@@ -85,8 +86,10 @@ class ConfigurationTest < Minitest::Test
     assert_equal "/privacy", @configuration.resolve(:landing_privacy_url, view)
 
     @configuration.landing_terms_url = -> { privacy_path }
+    @configuration.landing_success_title = -> { "List for #{privacy_path}" }
 
     assert_equal "/from-the-view", @configuration.resolve(:landing_terms_url, view)
+    assert_equal "List for /from-the-view", @configuration.resolve(:landing_success_title, view)
   end
 
   def test_to_h_includes_landing_settings
