@@ -14,6 +14,7 @@ class SignupComponentTest < ViewComponent::TestCase
     assert_includes rendered_content, "flex flex-col gap-3 sm:flex-row sm:items-start"
     assert_includes rendered_content, "min-w-0 w-full sm:flex-1"
     assert_includes rendered_content, "w-full sm:w-auto shrink-0"
+    assert_pill_email_and_button
     assert_includes rendered_content, "fp-card"
     assert_includes rendered_content, "fp-heading"
     assert_match(/name="card"[^>]*value="true"/, rendered_content)
@@ -69,6 +70,7 @@ class SignupComponentTest < ViewComponent::TestCase
 
     assert_includes rendered_content, 'placeholder="Email address"'
     assert_includes rendered_content, "type=\"submit\""
+    assert_pill_email_and_button
     assert_match(/name="heading"[^>]*value=""/, rendered_content)
     assert_match(/name="card"[^>]*value="false"/, rendered_content)
     refute_includes rendered_content, "fp-heading"
@@ -100,5 +102,18 @@ class SignupComponentTest < ViewComponent::TestCase
     assert_equal "", rendered_content.to_s.strip
   ensure
     RecordingStudioEarlyAccess.configuration.enabled = true
+  end
+
+  private
+
+  def assert_pill_email_and_button
+    html = Nokogiri::HTML.fragment(rendered_content)
+    email = html.at_css('input[name="email"]')
+    button = html.at_css('button[type="submit"]')
+
+    assert email, "expected an email field"
+    assert button, "expected a submit button"
+    assert_includes email["class"].to_s, "rounded-[var(--form-control-round-radius)]"
+    assert_includes button["class"].to_s, "rounded-[var(--button-round-border-radius)]"
   end
 end
