@@ -225,6 +225,7 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     assert_includes readme, "v0.8.2"
     assert_includes readme, "bin/rails generate flat_pack:install"
     assert_includes readme, "Get early access"
+    assert_includes readme, "card: false"
     refute_includes readme, "UsesDefaultLayout"
     refute_includes readme, "v3 declarations"
     refute_includes readme, "RecordingStudio v3"
@@ -276,6 +277,14 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     assert_includes view_source, "RecordingStudioEarlyAccess::Signup::Component"
     assert_includes view_source, "dummy_page_nav"
     refute_includes view_source, "FlatPack::Breadcrumb::Component"
+
+    bare = File.read(File.expand_path("dummy/app/views/home/bare.html.erb", __dir__))
+    routes = File.read(File.expand_path("dummy/config/routes.rb", __dir__))
+
+    assert_includes bare, "heading: nil"
+    assert_includes bare, "description: nil"
+    assert_includes bare, "card: false"
+    assert_includes routes, 'get "bare"'
   end
 
   def test_dummy_does_not_ship_template_docs

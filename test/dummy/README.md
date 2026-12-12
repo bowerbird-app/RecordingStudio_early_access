@@ -31,6 +31,7 @@ The home page is public. Open `/admin` and sign in with:
 ## Useful Routes
 
 - `/` renders the early access form
+- `/bare` renders the same form with no heading, description, or card
 - `/admin` opens Recording Studio Admin
 - `/recording_studio` redirects to `/`
 - `/users/sign_in` is the staff sign-in page

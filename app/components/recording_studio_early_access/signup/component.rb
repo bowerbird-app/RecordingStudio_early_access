@@ -9,25 +9,30 @@ module RecordingStudioEarlyAccess
       DEFAULT_DESCRIPTION = "Be among the first to get access when we launch."
       DEFAULT_BUTTON = "Get early access"
       DEFAULT_SUCCESS = "You're on the list. We'll let you know when early access becomes available."
+      CARD_DISABLED = [false, "false", "0", 0].freeze
 
       attr_reader :heading, :description, :button_text, :success_message, :result
 
+      # Hosts set each option by name, including the card and the registration result.
+      # rubocop:disable-next Metrics/ParameterLists
       def initialize(heading: DEFAULT_HEADING, description: DEFAULT_DESCRIPTION, button_text: DEFAULT_BUTTON,
-                     success_message: DEFAULT_SUCCESS, result: nil)
+                     success_message: DEFAULT_SUCCESS, card: true, result: nil)
         super()
         @heading = heading
         @description = description
         @button_text = button_text
         @success_message = success_message
+        @card = card
         @result = result
       end
 
       def self.presented(params)
         {
-          heading: copy(params, :heading, DEFAULT_HEADING),
+          heading: copy(params, :heading, DEFAULT_HEADING, allow_blank: true),
           description: copy(params, :description, DEFAULT_DESCRIPTION, allow_blank: true),
           button_text: copy(params, :button_text, DEFAULT_BUTTON),
-          success_message: copy(params, :success_message, DEFAULT_SUCCESS)
+          success_message: copy(params, :success_message, DEFAULT_SUCCESS),
+          card: card_enabled?(card_param(params))
         }
       end
 
@@ -43,6 +48,22 @@ module RecordingStudioEarlyAccess
         value.presence || default
       end
       private_class_method :copy
+
+      def self.card_param(params)
+        return true unless params.key?(:card) || params.key?("card")
+
+        raw = params[:card]
+        raw = params["card"] if raw.nil?
+        raw
+      end
+      private_class_method :card_param
+
+      def self.card_enabled?(raw)
+        return true if raw.nil?
+
+        normalized = raw.is_a?(String) ? raw.strip.downcase : raw
+        !CARD_DISABLED.include?(normalized)
+      end
 
       def render?
         RecordingStudioEarlyAccess.enabled?
@@ -64,8 +85,16 @@ module RecordingStudioEarlyAccess
         result.registration&.email
       end
 
+      def show_heading?
+        heading.present?
+      end
+
       def show_description?
         description.present?
+      end
+
+      def card?
+        self.class.card_enabled?(@card)
       end
 
       def frame_id

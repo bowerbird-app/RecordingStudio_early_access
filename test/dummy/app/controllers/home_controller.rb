@@ -5,6 +5,10 @@ class HomeController < ApplicationController
   def index
   end
 
+  def bare
+    render layout: "application"
+  end
+
   private
 
   def home_layout

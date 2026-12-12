@@ -87,9 +87,11 @@ Use your own login and signup paths. The gem does not provide them.
   button_text: "Join",
   success_message: "You are on the list."
 ) %>
+
+<%= render RecordingStudioEarlyAccess::Signup::Component.new(heading: nil, description: nil, card: false) %>
 ```
 
-Pass `description: nil` to hide the description. The defaults are:
+Pass `heading: nil` (or `""`) to hide the heading, `description: nil` to hide the description, and `card: false` to render the field and button without the card. A blank heading and `card: false` stay in place after the form is submitted. The defaults are:
 
 - Heading: Get early access
 - Description: Be among the first to get access when we launch.

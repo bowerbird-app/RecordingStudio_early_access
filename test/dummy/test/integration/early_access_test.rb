@@ -59,6 +59,37 @@ class EarlyAccessTest < ActionDispatch::IntegrationTest
     assert RecordingStudioEarlyAccess::Registration.exists?(email: "ada.list@example.com")
   end
 
+  test "a blank heading and no card survive an invalid and a valid submission" do
+    get bare_signup_path
+
+    assert_response :success
+    assert_includes response.body, 'placeholder="Email address"'
+    assert_match(/name="card"[^>]*value="false"/, response.body)
+    refute_includes response.body, "fp-heading"
+    refute_includes response.body, "fp-card"
+
+    bare = { heading: "", description: "", button_text: "Join", card: "false" }
+
+    post signup_path, params: bare.merge(email: "not-an-email"), headers: turbo_headers
+
+    assert_response :unprocessable_entity
+    assert_includes response.body, "Enter a valid email address."
+    assert_includes response.body, "Join"
+    assert_match(/name="card"[^>]*value="false"/, response.body)
+    refute_includes response.body, "fp-heading"
+    refute_includes response.body, "fp-card"
+    refute_includes response.body, "Get early access"
+
+    post signup_path, params: bare.merge(email: "bare-#{SecureRandom.hex(3)}@example.com"), headers: turbo_headers
+
+    assert_response :success
+    assert_includes response.body, "on the list"
+    refute_includes response.body, "fp-heading"
+    refute_includes response.body, "fp-card"
+    refute_includes response.body, "Get early access"
+    refute_includes response.body, "Join the list"
+  end
+
   test "rejects a missing or invalid email" do
     post signup_path, params: { email: "   " }
 
