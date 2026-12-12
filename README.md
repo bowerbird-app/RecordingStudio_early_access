@@ -10,7 +10,7 @@ Add the gem and the Recording Studio Admin stack to the host `Gemfile`. These ge
 
 ```ruby
 gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.3.0"
-gem "recording_studio_admin", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.19.1"
+gem "recording_studio_admin", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.1"
 gem "recording_studio_logs", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"
 ```
 
@@ -217,7 +217,7 @@ Tested with:
 
 - recording_studio v7.0.0
 - flat_pack v0.3.5 (`flat_pack >= 0.3.5` in the gemspec)
-- recording_studio_admin v2.19.1
+- recording_studio_admin v2.25.1
 - recording_studio_logs v0.8.2
 - recording_studio_accessible v0.44.1
 - recording_studio_trashable v0.17.0
@@ -225,7 +225,7 @@ Tested with:
 - recording_studio_metrics v0.9.0
 - recording_studio_cache v0.7.0
 
-The gemspec stays on Admin 2.19.x (`< 2.20.0`). That release already accepts Flatpack 0.3.5.
+The gemspec allows Admin 2.x (`>= 2.15.0`, `< 3.0`). This app is tested with 2.25.1. That release accepts Flatpack 0.3.5.
 
 ## Upgrade
 
@@ -240,7 +240,7 @@ From 1.2.0:
 3. Rebuild Tailwind with `bin/rails tailwindcss:build`.
 4. Set `success_title` on `Signup::Component`, or `landing_success_title` in the initializer, when the default "You're on the list" is not the title you want. A string is stored. A proc runs in the view, the same way `landing_success_message` does.
 
-The default message is "We'll send you updates and let you know when early access becomes available." Set `landing_site_logo` and `landing_site_name`, or pass a `brand` slot on `Landing::Component`, when the page should show a mark in the top left. Both default to nothing, so an existing page stays as it is. A `success_message` you already set stays as you set it. `heading`, `description`, `button_text`, and `card` are unchanged. An invalid email still shows the error on the field. A duplicate address still shows the same dialog and still stores one row.
+The default message is "We'll send you updates and let you know when early access becomes available." Set `landing_site_logo` and `landing_site_name`, or pass a `brand` slot on `Landing::Component`, when the page should show a mark in the top left. Both default to nothing, so an existing page stays as it is. The gemspec allows `recording_studio_admin` `>= 2.15.0`, `< 3.0`. Drop a Bundler override that existed only to pass `< 2.20.0`. A `success_message` you already set stays as you set it. `heading`, `description`, `button_text`, and `card` are unchanged. An invalid email still shows the error on the field. A duplicate address still shows the same dialog and still stores one row.
 
 The engine adds its importmap before the host map, the same way Flatpack does. That pin loads the controller that opens the dialog. A second copy of the pin in the host `config/importmap.rb` replaces it. Delete a copied signup template so the dialog can render.
 

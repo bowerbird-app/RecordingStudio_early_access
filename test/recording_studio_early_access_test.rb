@@ -16,7 +16,7 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
 
     assert_includes gemspec, 'spec.add_dependency "flat_pack", ">= 0.3.5"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio", ">= 7.0", "< 8.0"'
-    assert_includes gemspec, 'spec.add_dependency "recording_studio_admin", ">= 2.15.0", "< 2.20.0"'
+    assert_includes gemspec, 'spec.add_dependency "recording_studio_admin", ">= 2.15.0", "< 3.0"'
     refute_includes gemspec, '"~> 4.2"'
   end
 
@@ -65,9 +65,9 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     refute_includes gemfile, 'tag: "v0.3.1"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_cache", tag: "v0.7.0"'
     refute_includes gemfile, 'tag: "v0.5.0"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_admin", tag: "v2.19.1"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.1"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"'
-    assert_includes root, 'github: "bowerbird-app/RecordingStudio_admin", tag: "v2.19.1"'
+    assert_includes root, 'github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.1"'
     assert_includes root, 'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"'
     assert_includes gemfile, 'github: "bowerbird-app/flatpack", tag: "v0.3.5"'
     refute_includes gemfile, 'tag: "v0.1.331"'

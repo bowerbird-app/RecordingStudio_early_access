@@ -100,6 +100,23 @@ class SignupSuccessModalTest < ApplicationSystemTestCase
     assert_brand_clear_of_title
   end
 
+  test "the landing column sits flush and stays inside the viewport" do
+    visit recording_studio_early_access.landing_path
+    set_viewport(1280, 800)
+    save_modal_shot("landing-centered-desktop")
+    assert_column_flush
+
+    page.execute_script(<<~JS)
+      document.documentElement.style.setProperty("--top-nav-height", "72px")
+      document.documentElement.style.setProperty("--page-layout-padding-block", "24px")
+    JS
+    assert_column_flush(nav_height: "72px", padding: "24px")
+
+    set_viewport(390, 844)
+    save_modal_shot("landing-centered-mobile")
+    assert_column_flush(nav_height: "72px", padding: "24px")
+  end
+
   test "the landing email field matches the button height" do
     visit recording_studio_early_access.landing_path
     set_viewport(1280, 800)
@@ -131,6 +148,38 @@ class SignupSuccessModalTest < ApplicationSystemTestCase
   def resize_to(width, height)
     set_viewport(width, height)
     assert_selector "[role='dialog']", visible: true
+  end
+
+  def assert_column_flush(nav_height: nil, padding: nil)
+    placement = page.evaluate_script(<<~JS)
+      (() => {
+        const wrapper = document.querySelector(".fp-layout-column > .relative")
+        const nav = document.querySelector(".fp-layout-top-nav")
+        const box = wrapper.getBoundingClientRect()
+        const anchor = nav ? nav.getBoundingClientRect().bottom : 0
+        const root = getComputedStyle(document.documentElement)
+        const doc = document.documentElement
+        return {
+          gap: Math.abs(box.top - anchor),
+          scrollGap: doc.scrollHeight - doc.clientHeight,
+          wrapperBottom: box.bottom,
+          innerHeight: window.innerHeight,
+          marginTop: getComputedStyle(wrapper).marginTop,
+          marginBottom: getComputedStyle(wrapper).marginBottom,
+          navHeight: root.getPropertyValue("--top-nav-height").trim(),
+          padding: root.getPropertyValue("--page-layout-padding-block").trim()
+        }
+      })()
+    JS
+
+    assert_operator placement["gap"], :<, 2
+    assert_operator placement["scrollGap"], :<=, 1
+    assert_operator placement["wrapperBottom"], :<=, placement["innerHeight"] + 1
+    assert_equal placement["marginTop"], placement["marginBottom"]
+    refute_equal "0px", placement["navHeight"]
+    refute_equal "0px", placement["padding"]
+    assert_equal nav_height, placement["navHeight"] if nav_height
+    assert_equal padding, placement["padding"] if padding
   end
 
   def assert_brand_clear_of_title

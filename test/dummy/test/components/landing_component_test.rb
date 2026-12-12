@@ -24,6 +24,8 @@ class LandingComponentTest < ViewComponent::TestCase
     assert_includes rendered_content, "text-[length:var(--text-xl)]"
     assert_includes rendered_content, "md:text-[length:var(--text-2xl)]"
     assert_includes rendered_content, "min-h-[calc(100svh-var(--top-nav-height,0px))]"
+    assert_includes rendered_content, "-my-[var(--page-layout-padding-block,0px)]"
+    refute_includes rendered_content, "-mb-[calc(2*var(--page-layout-padding-block)-var(--top-nav-height,0px))]"
     assert_includes rendered_content, "fp-on-backdrop"
     assert_includes rendered_content, "max-w-lg"
     assert_includes rendered_content, "sm:max-w-xl"
