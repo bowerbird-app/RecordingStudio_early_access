@@ -40,6 +40,10 @@ module RecordingStudioEarlyAccess
       mounted_routes.export_registrations_path
     end
 
+    def landing_path
+      mounted_routes.landing_path
+    end
+
     def mounted_routes
       helpers = Rails.application.routes.url_helpers
       return helpers.recording_studio_early_access if helpers.respond_to?(:recording_studio_early_access)

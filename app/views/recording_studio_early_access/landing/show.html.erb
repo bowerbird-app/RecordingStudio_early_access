@@ -1,0 +1,4 @@
+<% recording_studio_page_width(:full) %>
+<% image = @landing.background_image(self) %>
+<% recording_studio_background_image(image) if image.present? %>
+<%= render @landing %>

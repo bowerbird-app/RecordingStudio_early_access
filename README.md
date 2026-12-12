@@ -9,7 +9,7 @@ People submit an email from a form you embed on a public page. The gem stores on
 Add the gem and the Recording Studio Admin stack to the host `Gemfile`. These gems are not on RubyGems:
 
 ```ruby
-gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.1.0"
+gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.2.0"
 gem "recording_studio_admin", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.19.1"
 gem "recording_studio_logs", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"
 ```
@@ -91,12 +91,61 @@ Use your own login and signup paths. The gem does not provide them.
 <%= render RecordingStudioEarlyAccess::Signup::Component.new(heading: nil, description: nil, card: false) %>
 ```
 
-Pass `heading: nil` (or `""`) to hide the heading, `description: nil` to hide the description, and `card: false` to render the field and button without the card. A blank heading and `card: false` stay in place after the form is submitted. The defaults are:
+Pass `heading: nil` (or `""`) to hide the heading, `description: nil` to hide the description, and `card: false` to render the field and button without the card. A blank heading and `card: false` stay in place after the form is submitted. Those arguments are the same on the landing page. The defaults are:
 
 - Heading: Get early access
 - Description: Be among the first to get access when we launch.
 - Button: Get early access
 - Success: You're on the list. We'll let you know when early access becomes available.
+
+## Landing page
+
+The engine root is a single public page. Mount the engine and open that path. A mount at `/early_access` serves the page at `/early_access`.
+
+```ruby
+mount RecordingStudioEarlyAccess::Engine, at: "/early_access"
+```
+
+`RecordingStudioEarlyAccess.landing_path` returns that URL, the same way `registrations_path` and `export_registrations_path` do.
+
+To use the page as the site root, point the host root at the engine action. Leave the engine mounted as well, so the form still has a place to post.
+
+```ruby
+root to: "recording_studio_early_access/landing#show"
+mount RecordingStudioEarlyAccess::Engine, at: "/early_access"
+```
+
+The page uses Recording Studio's default layout, full width, and a background image when one is set. The column is a title, one line of support, and the email field with its button. The title, subtitle, and legal links use the backdrop text color. The email field keeps the normal surface color, so the address and its placeholder stay readable on the pill. Privacy and terms links sit at the bottom when their URLs are set. With neither URL set, that footer is left out.
+
+Set the copy in the initializer. A string is used as stored. A proc runs in the view, so it can call a route helper. From the engine view, host routes go through `main_app`.
+
+```ruby
+RecordingStudioEarlyAccess.configure do |config|
+  config.landing_title = "Get early access"
+  config.landing_subtitle = "Be among the first to get access when we launch."
+  config.landing_background_image = "early_access/hero.jpg"
+  config.landing_button_text = "Get early access"
+  config.landing_success_message = "You're on the list. We'll let you know when early access becomes available."
+  config.landing_privacy_label = "Privacy Statement"
+  config.landing_terms_label = "Terms & Conditions"
+  config.landing_privacy_url = -> { main_app.privacy_path }
+  config.landing_terms_url = -> { main_app.terms_path }
+end
+```
+
+`landing_background_image` is an asset path or a URL passed to `recording_studio_background_image`. `nil` leaves the page on the normal surface. The other defaults match the list above. Privacy and terms URLs default to `nil`.
+
+You can change the page in three ways.
+
+1. Set the options above and keep the gem view.
+2. Render `RecordingStudioEarlyAccess::Landing::Component` with your own arguments. A keyword you pass replaces that setting. A keyword you omit uses the initializer.
+3. Override `app/views/recording_studio_early_access/landing/show.html.erb` in the host app. Rails looks there before the engine.
+
+The landing view calls `recording_studio_page_width(:full)` and, when an image is set, `recording_studio_background_image`. The component is the column and the footer. It renders `Signup::Component` with no heading, no description, and no card.
+
+Rebuild Tailwind after you mount the page so the landing utilities are generated. The `@source` lines in Install already cover the engine views and components.
+
+The page does not require a signed-in person. It skips host sign-in and root resolution when those callbacks are present.
 
 ## Recording Studio Admin
 
@@ -163,6 +212,17 @@ Tested with:
 The gemspec stays on Admin 2.19.x (`< 2.20.0`). That release already accepts Flatpack 0.3.4.
 
 ## Upgrade
+
+### 1.2.0
+
+Hosts already on 1.1.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.2.0`.
+2. Set any `landing_*` options you want in `config/initializers/recording_studio_early_access.rb`. The page works with the defaults if you skip this.
+3. Open the engine root, or add `root to: "recording_studio_early_access/landing#show"` when the page should be the site root. Keep the engine mounted so the form can post.
+4. Rebuild Tailwind with `bin/rails tailwindcss:build`.
+
+`Signup::Component` arguments are unchanged. `heading: nil`, `description: nil`, and `card: false` still hide those parts.
 
 ### 1.1.0
 

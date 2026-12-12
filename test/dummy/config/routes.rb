@@ -22,4 +22,6 @@ Rails.application.routes.draw do
 
   root "home#index"
   get "bare", to: "home#bare", as: :bare_signup
+  get "privacy", to: "legal#privacy", as: :privacy
+  get "terms", to: "legal#terms", as: :terms
 end

@@ -57,6 +57,46 @@ class ConfigurationTest < Minitest::Test
     assert_kind_of RecordingStudioEarlyAccess::Configuration, RecordingStudioEarlyAccess.configuration
   end
 
+  def test_landing_defaults
+    assert_equal "Get early access", @configuration.landing_title
+    assert_equal "Be among the first to get access when we launch.", @configuration.landing_subtitle
+    assert_nil @configuration.landing_background_image
+    assert_equal "Get early access", @configuration.landing_button_text
+    assert_equal "You're on the list. We'll let you know when early access becomes available.",
+                 @configuration.landing_success_message
+    assert_nil @configuration.landing_privacy_url
+    assert_equal "Privacy Statement", @configuration.landing_privacy_label
+    assert_nil @configuration.landing_terms_url
+    assert_equal "Terms & Conditions", @configuration.landing_terms_label
+  end
+
+  def test_merge_updates_landing_copy
+    @configuration.merge!(landing_title: "Join the list", "landing_privacy_url" => "/privacy")
+
+    assert_equal "Join the list", @configuration.landing_title
+    assert_equal "/privacy", @configuration.landing_privacy_url
+  end
+
+  def test_resolve_returns_a_string_and_runs_a_proc_in_the_given_view
+    @configuration.landing_privacy_url = "/privacy"
+    view = Object.new
+    view.define_singleton_method(:privacy_path) { "/from-the-view" }
+
+    assert_equal "/privacy", @configuration.resolve(:landing_privacy_url, view)
+
+    @configuration.landing_terms_url = -> { privacy_path }
+
+    assert_equal "/from-the-view", @configuration.resolve(:landing_terms_url, view)
+  end
+
+  def test_to_h_includes_landing_settings
+    result = @configuration.to_h
+
+    assert_equal "Get early access", result.fetch(:landing_title)
+    assert_nil result.fetch(:landing_background_image)
+    assert_equal "Privacy Statement", result.fetch(:landing_privacy_label)
+  end
+
   def test_enabled_predicate_reads_configuration
     previous = RecordingStudioEarlyAccess.configuration.enabled
     RecordingStudioEarlyAccess.configuration.enabled = false
