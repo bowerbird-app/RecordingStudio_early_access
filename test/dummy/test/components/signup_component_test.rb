@@ -19,6 +19,10 @@ class SignupComponentTest < ViewComponent::TestCase
     assert_includes rendered_content, "fp-heading"
     assert_match(/name="card"[^>]*value="true"/, rendered_content)
     assert_match(/name="success_title"[^>]*value="You&#39;re on the list"/, rendered_content)
+    assert_match(
+      /name="success_message"[^>]*value="We&#39;ll send you updates and let you know when early access becomes available\."/,
+      rendered_content
+    )
     refute_includes rendered_content, 'role="dialog"'
     refute_includes rendered_content, "<label"
 

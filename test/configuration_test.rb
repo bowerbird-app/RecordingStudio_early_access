@@ -63,7 +63,7 @@ class ConfigurationTest < Minitest::Test
     assert_nil @configuration.landing_background_image
     assert_equal "Get early access", @configuration.landing_button_text
     assert_equal "You're on the list", @configuration.landing_success_title
-    assert_equal "You're on the list. We'll let you know when early access becomes available.",
+    assert_equal "We'll send you updates and let you know when early access becomes available.",
                  @configuration.landing_success_message
     assert_nil @configuration.landing_privacy_url
     assert_equal "Privacy Statement", @configuration.landing_privacy_label

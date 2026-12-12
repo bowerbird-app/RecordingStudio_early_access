@@ -24,7 +24,7 @@ class SignupSuccessModalTest < ApplicationSystemTestCase
     assert_selector "[role='dialog']", visible: true
     within "[role='dialog']" do
       assert_text "You're on the list"
-      assert_text "We'll let you know when early access becomes available."
+      assert_text "We'll send you updates and let you know when early access becomes available."
       assert_button "Done"
     end
     assert_field "Email address", with: ""

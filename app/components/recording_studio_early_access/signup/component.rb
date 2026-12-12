@@ -11,7 +11,7 @@ module RecordingStudioEarlyAccess
       DEFAULT_DESCRIPTION = "Be among the first to get access when we launch."
       DEFAULT_BUTTON = "Get early access"
       DEFAULT_SUCCESS_TITLE = "You're on the list"
-      DEFAULT_SUCCESS = "You're on the list. We'll let you know when early access becomes available."
+      DEFAULT_SUCCESS = "We'll send you updates and let you know when early access becomes available."
       CARD_DISABLED = [false, "false", "0", 0].freeze
 
       attr_reader :heading, :description, :button_text, :success_title, :success_message, :result

@@ -2,7 +2,7 @@
 
 ## 1.3.0
 
-A valid email opens a dialog. The form stays on the page with the address cleared. The dialog title defaults to "You're on the list". The success message is unchanged.
+A valid email opens a dialog. The form stays on the page with the address cleared. The dialog title defaults to "You're on the list". The message is "We'll send you updates and let you know when early access becomes available."
 
 ### Upgrade
 

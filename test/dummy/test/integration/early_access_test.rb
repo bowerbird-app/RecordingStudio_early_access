@@ -52,11 +52,12 @@ class EarlyAccessTest < ActionDispatch::IntegrationTest
   test "registers a normalised email without reloading the page" do
     post signup_path, params: {
       email: "  Ada.List@Example.com ",
-      success_message: "You're on the list. We'll let you know when early access becomes available."
+      success_message: "We'll send you updates and let you know when early access becomes available."
     }, headers: turbo_headers
 
     assert_response :success
     assert_includes response.body, "You&#39;re on the list"
+    assert_includes response.body, "We&#39;ll send you updates and let you know when early access becomes available."
     refute_includes response.body, "&amp;#39;"
     assert_includes response.body, "turbo-frame"
     assert_includes response.body, "<form"

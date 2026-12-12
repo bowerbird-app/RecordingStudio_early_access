@@ -98,7 +98,7 @@ Pass `heading: nil` (or `""`) to hide the heading, `description: nil` to hide th
 - Description: Be among the first to get access when we launch.
 - Button: Get early access
 - Success title: You're on the list
-- Success: You're on the list. We'll let you know when early access becomes available.
+- Success: We'll send you updates and let you know when early access becomes available.
 
 ## Landing page
 
@@ -128,7 +128,7 @@ RecordingStudioEarlyAccess.configure do |config|
   config.landing_background_image = "early_access/hero.jpg"
   config.landing_button_text = "Get early access"
   config.landing_success_title = "You're on the list"
-  config.landing_success_message = "You're on the list. We'll let you know when early access becomes available."
+  config.landing_success_message = "We'll send you updates and let you know when early access becomes available."
   config.landing_privacy_label = "Privacy Statement"
   config.landing_terms_label = "Terms & Conditions"
   config.landing_privacy_url = -> { main_app.privacy_path }
@@ -226,7 +226,7 @@ From 1.2.0:
 2. Rebuild Tailwind with `bin/rails tailwindcss:build`.
 3. Set `success_title` on `Signup::Component`, or `landing_success_title` in the initializer, when the default "You're on the list" is not the title you want. A string is stored. A proc runs in the view, the same way `landing_success_message` does.
 
-`heading`, `description`, `button_text`, `success_message`, and `card` are unchanged. An invalid email still shows the error on the field. A duplicate address still shows the same dialog and still stores one row.
+The default message is "We'll send you updates and let you know when early access becomes available." A `success_message` you already set stays as you set it. `heading`, `description`, `button_text`, and `card` are unchanged. An invalid email still shows the error on the field. A duplicate address still shows the same dialog and still stores one row.
 
 The engine adds its importmap before the host map, the same way Flatpack does. That pin loads the controller that opens the dialog. A second copy of the pin in the host `config/importmap.rb` replaces it. Delete a copied signup template so the dialog can render.
 

@@ -8,7 +8,7 @@ module RecordingStudioEarlyAccess
       landing_background_image: nil,
       landing_button_text: "Get early access",
       landing_success_title: "You're on the list",
-      landing_success_message: "You're on the list. We'll let you know when early access becomes available.",
+      landing_success_message: "We'll send you updates and let you know when early access becomes available.",
       landing_privacy_url: nil,
       landing_privacy_label: "Privacy Statement",
       landing_terms_url: nil,
