@@ -26,6 +26,9 @@ class EarlyAccessTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Be among the first to get access when we launch."
     assert_includes response.body, RecordingStudioEarlyAccess::Signup::Component::FRAME_ID
     assert_includes response.body, "stylesheet"
+    assert_includes response.body, 'placeholder="Email address"'
+    assert_includes response.body, "sm:flex-row"
+    refute_includes response.body, "<label"
   end
 
   test "custom copy survives a successful submission" do

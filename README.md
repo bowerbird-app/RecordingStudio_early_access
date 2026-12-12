@@ -61,6 +61,8 @@ Render the component where a login or signup button would have been:
 <%= render RecordingStudioEarlyAccess::Signup::Component.new %>
 ```
 
+The email field and the button sit on one line on a wide screen and stack, each full width, on a narrow screen. The field uses the placeholder "Email address" and keeps that name for assistive technology, without a visible label.
+
 The form posts inside a Turbo Frame, so the page does not reload. The host page needs Turbo, which Rails provides when `application.js` imports `@hotwired/turbo-rails`. A valid email, including one that was already submitted, shows the success message. An empty or invalid email shows the error on the field. Submitting the same address twice stores one row.
 
 A public page can show the form only while collection is on, and show login and signup otherwise:

@@ -14,14 +14,24 @@
             <%= helpers.hidden_field_tag :description, description.to_s %>
             <%= helpers.hidden_field_tag :button_text, button_text %>
             <%= helpers.hidden_field_tag :success_message, success_message %>
-            <%= render FlatPack::EmailInput::Component.new(
-              name: "email",
-              value: submitted_email,
-              label: "Email address",
-              error: error_message,
-              required: true
-            ) %>
-            <%= render FlatPack::Button::Component.new(text: button_text, style: :primary, type: "submit") %>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
+              <div class="min-w-0 w-full sm:flex-1">
+                <%= render FlatPack::EmailInput::Component.new(
+                  name: "email",
+                  value: submitted_email,
+                  placeholder: "Email address",
+                  aria: { label: "Email address" },
+                  error: error_message,
+                  required: true
+                ) %>
+              </div>
+              <%= render FlatPack::Button::Component.new(
+                text: button_text,
+                style: :primary,
+                type: "submit",
+                class: "w-full sm:w-auto shrink-0"
+              ) %>
+            </div>
           <% end %>
         <% end %>
       <% end %>

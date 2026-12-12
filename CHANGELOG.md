@@ -4,7 +4,7 @@
 
 First release of early access collection.
 
-Host apps can embed a public form that stores one email address per person, and staff can review those addresses in Recording Studio Admin.
+Host apps can embed a public form that stores one email address per person, and staff can review those addresses in Recording Studio Admin. On a wide screen the email field and button sit on one line. On a narrow screen they stack.
 
 ### Upgrade
 

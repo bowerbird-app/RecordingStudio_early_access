@@ -9,6 +9,12 @@ class SignupComponentTest < ViewComponent::TestCase
     assert_includes rendered_content, "Get early access"
     assert_includes rendered_content, "Be among the first to get access when we launch."
     assert_includes rendered_content, "type=\"submit\""
+    assert_includes rendered_content, 'placeholder="Email address"'
+    assert_includes rendered_content, 'aria-label="Email address"'
+    assert_includes rendered_content, "flex flex-col gap-3 sm:flex-row sm:items-start"
+    assert_includes rendered_content, "min-w-0 w-full sm:flex-1"
+    assert_includes rendered_content, "w-full sm:w-auto shrink-0"
+    refute_includes rendered_content, "<label"
 
     render_inline RecordingStudioEarlyAccess::Signup::Component.new(
       heading: "Join the list",
