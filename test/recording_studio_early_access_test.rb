@@ -252,7 +252,7 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     importmap = File.read(File.expand_path("dummy/config/importmap.rb", __dir__))
     stimulus_loader = File.read(File.expand_path("dummy/app/javascript/controllers/index.js", __dir__))
     refute_includes importmap, "recording_studio_root_switchable"
-    refute_match(/^\s*pin\s+["']flat_pack\/heroicons["']/, importmap)
+    refute_match(%r{^\s*pin\s+["']flat_pack/heroicons["']}, importmap)
     assert_includes importmap, "controllers/recording_studio_admin"
     refute_includes stimulus_loader, "recording_studio_root_switchable"
     copied_root_switch = File.expand_path(
