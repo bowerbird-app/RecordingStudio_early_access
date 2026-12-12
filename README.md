@@ -9,7 +9,7 @@ People submit an email from a form you embed on a public page. The gem stores on
 Add the gem and the Recording Studio Admin stack to the host `Gemfile`. These gems are not on RubyGems:
 
 ```ruby
-gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.0.0"
+gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.1.0"
 gem "recording_studio_admin", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.19.1"
 gem "recording_studio_logs", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"
 ```
@@ -61,7 +61,7 @@ Render the component where a login or signup button would have been:
 <%= render RecordingStudioEarlyAccess::Signup::Component.new %>
 ```
 
-The email field and the button sit on one line on a wide screen and stack, each full width, on a narrow screen. The field uses the placeholder "Email address" and keeps that name for assistive technology, without a visible label.
+The email field and the button sit on one line on a wide screen and stack, each full width, on a narrow screen. Both are pills. The field uses the placeholder "Email address" and keeps that name for assistive technology, without a visible label.
 
 The form posts inside a Turbo Frame, so the page does not reload. The host page needs Turbo, which Rails provides when `application.js` imports `@hotwired/turbo-rails`. A valid email, including one that was already submitted, shows the success message. An empty or invalid email shows the error on the field. Submitting the same address twice stores one row.
 
@@ -151,7 +151,7 @@ Registered addresses are not available on any public route.
 Tested with:
 
 - recording_studio v7.0.0
-- flat_pack v0.1.376
+- flat_pack v0.3.4 (`flat_pack >= 0.3.4` in the gemspec)
 - recording_studio_admin v2.19.1
 - recording_studio_logs v0.8.2
 - recording_studio_accessible v0.44.1
@@ -160,9 +160,22 @@ Tested with:
 - recording_studio_metrics v0.9.0
 - recording_studio_cache v0.7.0
 
-Admin 2.20 and later needs a newer Flatpack than this gem's tested stack. Stay on Admin 2.19.x until the host moves Flatpack and Recording Studio together.
+The gemspec stays on Admin 2.19.x (`< 2.20.0`). That release already accepts Flatpack 0.3.4.
 
 ## Upgrade
+
+### 1.1.0
+
+Hosts already on 1.0.0:
+
+1. Point `flat_pack` at GitHub tag `v0.3.4`. The gemspec now requires `flat_pack >= 0.3.4`.
+2. Rebuild Tailwind with `bin/rails tailwindcss:build`. The pill classes are `rounded-[var(--form-control-round-radius)]` on the email field and `rounded-[var(--button-round-border-radius)]` on the button. `--form-control-round-radius` is in `flat_pack/variables`. Do not rerun `flat_pack:install` unless the host copied that stylesheet by hand.
+3. Delete a copied `flat_pack/heroicons` importmap pin. Flatpack 0.2.0 removed that file and draws icons on the server.
+4. Delete copied TipTap pins, or match the current Flatpack engine importmap (`?deps=` and `preload: false`). This file is drawn after the engine, so a stale copy replaces the engine pins.
+
+The form arguments are the same. The email field and the button render as pills.
+
+### 1.0.0
 
 1.0.0 is the first release of this gem. Hosts that were using the addon template should replace that gem, then:
 

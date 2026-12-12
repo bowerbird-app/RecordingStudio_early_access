@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0
+
+The public form's email field and submit button are pills.
+
+### Upgrade
+
+From 1.0.0:
+
+1. Depend on `flat_pack` `>= 0.3.4` (GitHub tag `v0.3.4`). Recording Studio Admin 2.19.1 already allows that range.
+2. Rebuild Tailwind (`bin/rails tailwindcss:build`) so `rounded-[var(--form-control-round-radius)]` and `rounded-[var(--button-round-border-radius)]` are generated. `--form-control-round-radius` ships in `flat_pack/variables`. Do not rerun `flat_pack:install` unless the host copied that file by hand.
+3. Delete a copied `flat_pack/heroicons` importmap pin. Flatpack 0.2.0 renders icons on the server and removed `heroicons.js`.
+4. Delete copied TipTap pins, or add the `?deps=` query and `preload: false` from the current Flatpack engine importmap. A host copy is drawn after the engine and replaces those pins.
+
+`Signup::Component` arguments are unchanged. `heading: nil`, `description: nil`, and `card: false` still hide those parts. The field and button still sit on one line on a wide screen and stack on a narrow one.
+
 ## 1.0.0
 
 First release of early access collection.

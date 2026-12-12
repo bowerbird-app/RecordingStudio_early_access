@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioEarlyAccessTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "1.0.0", ::RecordingStudioEarlyAccess::VERSION
+    assert_equal "1.1.0", ::RecordingStudioEarlyAccess::VERSION
   end
 
   def test_engine_exists
@@ -14,6 +14,7 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
   def test_gemspec_pins_recording_studio_7
     gemspec = File.read(File.expand_path("../recording_studio_early_access.gemspec", __dir__))
 
+    assert_includes gemspec, 'spec.add_dependency "flat_pack", ">= 0.3.4"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio", ">= 7.0", "< 8.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_admin", ">= 2.15.0", "< 2.20.0"'
     refute_includes gemspec, '"~> 4.2"'
@@ -47,7 +48,7 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     root = File.read(File.expand_path("../Gemfile", __dir__))
     gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
 
-    assert_includes root, 'github: "bowerbird-app/flatpack", tag: "v0.1.376"'
+    assert_includes root, 'github: "bowerbird-app/flatpack", tag: "v0.3.4"'
     assert_includes root, 'github: "bowerbird-app/RecordingStudio", tag: "v7.0.0"'
     refute_includes root, 'tag: "v4.7.1"'
 
@@ -68,7 +69,7 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"'
     assert_includes root, 'github: "bowerbird-app/RecordingStudio_admin", tag: "v2.19.1"'
     assert_includes root, 'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"'
-    assert_includes gemfile, 'github: "bowerbird-app/flatpack", tag: "v0.1.376"'
+    assert_includes gemfile, 'github: "bowerbird-app/flatpack", tag: "v0.3.4"'
     refute_includes gemfile, 'tag: "v0.1.331"'
     refute_includes gemfile, "recording_studio/v3.0.0"
     refute_includes gemfile, "allow_unauthorized_writes"
@@ -220,7 +221,9 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     assert_includes readme, "Signup::Component"
     assert_includes readme, "create_root_recording!"
     assert_includes readme, "v7.0.0"
-    assert_includes readme, "v0.1.376"
+    assert_includes readme, "v0.3.4"
+    assert_includes readme, "flat_pack >= 0.3.4"
+    assert_includes readme, "--form-control-round-radius"
     assert_includes readme, "v2.19.1"
     assert_includes readme, "v0.8.2"
     assert_includes readme, "bin/rails generate flat_pack:install"
@@ -249,6 +252,7 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     importmap = File.read(File.expand_path("dummy/config/importmap.rb", __dir__))
     stimulus_loader = File.read(File.expand_path("dummy/app/javascript/controllers/index.js", __dir__))
     refute_includes importmap, "recording_studio_root_switchable"
+    refute_match(/^\s*pin\s+["']flat_pack\/heroicons["']/, importmap)
     assert_includes importmap, "controllers/recording_studio_admin"
     refute_includes stimulus_loader, "recording_studio_root_switchable"
     copied_root_switch = File.expand_path(

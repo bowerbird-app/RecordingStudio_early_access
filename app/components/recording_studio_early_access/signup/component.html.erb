@@ -23,14 +23,16 @@
               placeholder: "Email address",
               aria: { label: "Email address" },
               error: error_message,
-              required: true
+              required: true,
+              round: true
             ) %>
           </div>
           <%= render FlatPack::Button::Component.new(
             text: button_text,
             style: :primary,
             type: "submit",
-            class: "w-full sm:w-auto shrink-0"
+            class: "w-full sm:w-auto shrink-0",
+            round: true
           ) %>
         </div>
       <% end %>

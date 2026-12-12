@@ -22,8 +22,8 @@ class CursorSkillFetchTest < ActiveSupport::TestCase
     assert_includes script, 'RULES_DIR="${ROOT}/.cursor/rules"'
   end
 
-  test "gem version stays 1.0.0 and gemspec still excludes .cursor" do
-    assert_equal "1.0.0", RecordingStudioEarlyAccess::VERSION
+  test "gem version stays 1.1.0 and gemspec still excludes .cursor" do
+    assert_equal "1.1.0", RecordingStudioEarlyAccess::VERSION
 
     spec = Gem::Specification.load(RecordingStudioEarlyAccess::Engine.root.join("recording_studio_early_access.gemspec").to_s)
     cursor_files = spec.files.select { |path| path == ".cursor" || path.split("/").include?(".cursor") }
