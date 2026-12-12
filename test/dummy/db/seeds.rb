@@ -42,7 +42,10 @@ begin
   find_or_record_child.call(page, root_recording, folder_recording, user)
 
   # The switcher page requires Accessible :view on the current root.
-  [ root_recording, accessible_root_recording, private_root_recording ].each do |recording|
+  admin_root = AdminRoot.find_or_create_by!(name: "Admin")
+  admin_root_recording = RecordingStudio.create_root_recording!(admin_root, actor: user)
+
+  [ root_recording, accessible_root_recording, private_root_recording, admin_root_recording ].each do |recording|
     result = RecordingStudioAccessible.bootstrap_owner_access!(recording: recording, actor: user)
     raise result.error if result.failure?
   end
@@ -55,3 +58,4 @@ puts "Seeded: Workspace '#{workspace.name}' with root recording ##{root_recordin
 puts "Seeded: Workspace '#{accessible_workspace.name}' with root recording ##{accessible_root_recording.id}"
 puts "Seeded: Workspace '#{private_workspace.name}' with root recording ##{private_root_recording.id}"
 puts "Seeded: Folder '#{folder.name}' and page '#{page.title}'"
+puts "Seeded: Admin root ##{admin_root_recording.id}"

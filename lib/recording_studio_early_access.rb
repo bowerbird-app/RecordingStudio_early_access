@@ -1,0 +1,50 @@
+# frozen_string_literal: true
+
+require "recording_studio"
+require "recording_studio_early_access/version"
+require "recording_studio_early_access/engine"
+require "recording_studio_early_access/configuration"
+
+module RecordingStudioEarlyAccess
+  class << self
+    def configuration
+      @configuration ||= Configuration.new
+    end
+
+    def configure
+      yield(configuration) if block_given?
+    end
+
+    def enabled?
+      configuration.enabled
+    end
+
+    def register_admin!
+      return unless defined?(RecordingStudioAdmin)
+
+      RecordingStudioAdmin.register_section(Admin::EarlyAccessSection)
+      RecordingStudioAdmin.register_screen(Admin::EarlyAccessScreen)
+      RecordingStudioAdmin.register_widget(Admin::EarlyAccessCount)
+      RecordingStudioAdmin.register_resource(Admin::EarlyAccessResource)
+    end
+
+    def registrations_path
+      mounted_routes.registrations_path
+    end
+
+    def registration_path(registration)
+      mounted_routes.registration_path(registration)
+    end
+
+    def export_registrations_path
+      mounted_routes.export_registrations_path
+    end
+
+    def mounted_routes
+      helpers = Rails.application.routes.url_helpers
+      return helpers.recording_studio_early_access if helpers.respond_to?(:recording_studio_early_access)
+
+      Engine.routes.url_helpers
+    end
+  end
+end
