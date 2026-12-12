@@ -25,6 +25,7 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     cursor_files = spec.files.select { |path| path == ".cursor" || path.split("/").include?(".cursor") }
 
     assert_empty cursor_files, "gemspec must not package .cursor/ (got #{cursor_files.inspect})"
+    assert_includes spec.files, "app/assets/images/recording_studio_early_access/hero.jpg"
   end
 
   def test_cursor_environment_is_repo_managed_without_snapshot

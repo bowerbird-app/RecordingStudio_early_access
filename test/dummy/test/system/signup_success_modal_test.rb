@@ -86,6 +86,36 @@ class SignupSuccessModalTest < ApplicationSystemTestCase
     assert_field "Email address", with: ""
   end
 
+  test "the bundled hero loads on the landing page" do
+    visit recording_studio_early_access.landing_path
+    set_viewport(1280, 800)
+
+    src = find("[data-flat-pack-layout-background] img", visible: :all)[:src]
+    assert_match %r{recording_studio_early_access/hero}, src
+
+    loaded = page.document.synchronize do
+      state = page.evaluate_script(<<~JS)
+        (() => {
+          const img = document.querySelector("[data-flat-pack-layout-background] img")
+          if (!img) return { complete: false, width: 0 }
+          return { complete: img.complete, width: img.naturalWidth }
+        })()
+      JS
+      raise Capybara::ExpectationNotMet, "hero not painted" unless state["complete"] && state["width"].to_i.positive?
+
+      state
+    end
+    assert_operator loaded["width"], :>, 0
+
+    status = page.evaluate_async_script(<<~JS)
+      const done = arguments[arguments.length - 1]
+      const img = document.querySelector("[data-flat-pack-layout-background] img")
+      fetch(img.currentSrc || img.src).then((response) => done(response.status))
+    JS
+    assert_equal 200, status
+    save_modal_shot("landing-default-hero-desktop")
+  end
+
   test "the landing column sits flush and stays inside the viewport" do
     visit recording_studio_early_access.landing_path
     assert_no_selector "[data-early-access-brand]"

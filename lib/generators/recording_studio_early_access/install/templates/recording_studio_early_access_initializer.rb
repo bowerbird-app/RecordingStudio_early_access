@@ -4,7 +4,9 @@ RecordingStudioEarlyAccess.configure do |config|
   # config.enabled = true
   # config.landing_title = "Get early access"
   # config.landing_subtitle = "Be among the first to get access when we launch."
-  # config.landing_background_image = "early_access/hero.jpg"
+  # The bundled hero is the default. A string or a proc replaces it. nil removes it.
+  # config.landing_background_image = "brand/sky.jpg"
+  # config.landing_background_image = nil
   # config.landing_button_text = "Get early access"
   # config.landing_success_title = "You're on the list"
   # config.landing_success_message = "We'll send you updates and let you know when early access becomes available."

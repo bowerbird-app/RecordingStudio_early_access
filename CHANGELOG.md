@@ -2,7 +2,7 @@
 
 ## 1.3.0
 
-A valid email opens a dialog. The form stays on the page with the address cleared. The dialog title defaults to "You're on the list". The message is "We'll send you updates and let you know when early access becomes available." The landing column cancels the layout's top and bottom padding by the same amount. `recording_studio_admin` is allowed from 2.15.0 up to, but not including, 3.0.
+A valid email opens a dialog. The form stays on the page with the address cleared. The dialog title defaults to "You're on the list". The message is "We'll send you updates and let you know when early access becomes available." The landing page uses the bundled hero. The landing column cancels the layout's top and bottom padding by the same amount. `recording_studio_admin` is allowed from 2.15.0 up to, but not including, 3.0.
 
 ### Upgrade
 
@@ -13,6 +13,7 @@ From 1.2.0:
 3. Rebuild Tailwind with `bin/rails tailwindcss:build`.
 4. Set `success_title` or `landing_success_title` when you want a different title. A string is stored. A proc runs in the view.
 5. Admin 2.25 is inside the gemspec range (`>= 2.15.0`, `< 3.0`). Drop a Bundler override that existed only to get past `< 2.20.0`.
+6. The landing page shows `recording_studio_early_access/hero.jpg` unless you set `landing_background_image`. A string or a proc replaces it. `nil` keeps the plain surface. Delete a host copy that only existed to supply this image.
 
 The other form arguments are unchanged. Invalid emails still show the error on the field. The engine registers its importmap. A second copy of that pin replaces it. Delete a copied signup template so the dialog can render.
 
