@@ -1,0 +1,31 @@
+<div class="flex min-h-[calc(100svh-var(--top-nav-height,0px))] -mb-[calc(2*var(--page-layout-padding-block)-var(--top-nav-height,0px))] flex-col">
+  <div class="flex flex-1 flex-col items-center justify-center text-center">
+    <div class="fp-on-backdrop flex w-full max-w-xl flex-col items-center gap-4">
+      <% if title.present? %>
+        <%= render FlatPack::HeroTitle::Component.new(
+          text: title,
+          size: :xl,
+          align: :center,
+          class: "w-full"
+        ) %>
+      <% end %>
+      <% if subtitle.present? %>
+        <p class="mx-auto w-full text-center fp-text-pretty text-[length:var(--text-xl)] font-normal leading-[var(--leading-normal)] md:text-[length:var(--text-2xl)]"><%= subtitle %></p>
+      <% end %>
+    </div>
+    <div class="mx-auto mt-8 w-full max-w-lg sm:max-w-xl">
+      <%= render signup_component %>
+    </div>
+  </div>
+  <% if legal_links.any? %>
+    <footer class="fp-on-backdrop pb-10 pt-8 text-center">
+      <nav aria-label="Legal" class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+        <% legal_links.each do |link| %>
+          <%= render FlatPack::Link::Component.new(href: link[:url], class: "text-sm text-inherit hover:underline") do %>
+            <%= link[:label] %>
+          <% end %>
+        <% end %>
+      </nav>
+    </footer>
+  <% end %>
+</div>

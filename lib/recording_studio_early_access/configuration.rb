@@ -2,19 +2,40 @@
 
 module RecordingStudioEarlyAccess
   class Configuration
-    attr_accessor :enabled
+    LANDING_DEFAULTS = {
+      landing_title: "Get early access",
+      landing_subtitle: "Be among the first to get access when we launch.",
+      landing_background_image: nil,
+      landing_button_text: "Get early access",
+      landing_success_message: "You're on the list. We'll let you know when early access becomes available.",
+      landing_privacy_url: nil,
+      landing_privacy_label: "Privacy Statement",
+      landing_terms_url: nil,
+      landing_terms_label: "Terms & Conditions"
+    }.freeze
+
+    attr_accessor :enabled, *LANDING_DEFAULTS.keys
     attr_reader :hooks
 
     def initialize
       @enabled = true
       @hooks = RecordingStudio::Hooks.new
+      LANDING_DEFAULTS.each { |name, value| public_send(:"#{name}=", value) }
+    end
+
+    # A String is returned as stored. A Proc runs in the view, so it can call route helpers.
+    def resolve(name, view)
+      value = public_send(name)
+      return value unless value.respond_to?(:call)
+
+      view.instance_exec(&value)
     end
 
     def to_h
       {
         enabled: enabled,
         hooks_registered: hooks.instance_variable_get(:@registry).transform_values(&:size)
-      }
+      }.merge(LANDING_DEFAULTS.keys.index_with { |name| public_send(name) })
     end
 
     def merge!(hash)

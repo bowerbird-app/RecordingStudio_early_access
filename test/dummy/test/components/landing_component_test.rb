@@ -1,0 +1,66 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class LandingComponentTest < ViewComponent::TestCase
+  test "explicit props replace configuration and omit a missing legal link" do
+    render_inline RecordingStudioEarlyAccess::Landing::Component.new(
+      title: "Join the list",
+      subtitle: "We will write when it opens.",
+      background_image: nil,
+      button_text: "Join",
+      success_message: "You are on the list.",
+      privacy_url: "/privacy",
+      privacy_label: "Privacy Statement",
+      terms_url: nil,
+      terms_label: "Terms & Conditions"
+    )
+
+    assert_includes rendered_content, "Join the list"
+    assert_includes rendered_content, "We will write when it opens."
+    assert_includes rendered_content, "fp-hero-title--xl"
+    assert_includes rendered_content, "fp-text-pretty"
+    assert_includes rendered_content, "text-[length:var(--text-xl)]"
+    assert_includes rendered_content, "md:text-[length:var(--text-2xl)]"
+    assert_includes rendered_content, "min-h-[calc(100svh-var(--top-nav-height,0px))]"
+    assert_includes rendered_content, "fp-on-backdrop"
+    assert_includes rendered_content, "max-w-lg"
+    assert_includes rendered_content, "sm:max-w-xl"
+    assert_includes rendered_content, 'placeholder="Email address"'
+    assert_includes rendered_content, ">Join<"
+    assert_match(/name="card"[^>]*value="false"/, rendered_content)
+    assert_includes rendered_content, "<footer"
+    assert_includes rendered_content, 'href="/privacy"'
+    assert_includes rendered_content, "Privacy Statement"
+    refute_includes rendered_content, "Terms &amp; Conditions"
+    refute_includes rendered_content, 'href="/terms"'
+    refute_includes rendered_content, "fp-card"
+    refute_includes rendered_content, "fp-heading"
+  end
+
+  test "a page with both legal urls renders the footer and neither url omits it" do
+    render_inline RecordingStudioEarlyAccess::Landing::Component.new(
+      privacy_url: "/privacy",
+      terms_url: "/terms"
+    )
+
+    assert_includes rendered_content, "<footer"
+    assert_includes rendered_content, 'aria-label="Legal"'
+    assert_includes rendered_content, 'href="/privacy"'
+    assert_includes rendered_content, 'href="/terms"'
+    assert_includes rendered_content, "Terms &amp; Conditions"
+
+    render_inline RecordingStudioEarlyAccess::Landing::Component.new(
+      privacy_url: nil,
+      terms_url: ""
+    )
+
+    refute_includes rendered_content, "<footer"
+    refute_includes rendered_content, "<nav"
+  end
+
+  test "the default success message matches the signup form" do
+    assert_equal RecordingStudioEarlyAccess::Signup::Component::DEFAULT_SUCCESS,
+                 RecordingStudioEarlyAccess::Configuration::LANDING_DEFAULTS.fetch(:landing_success_message)
+  end
+end

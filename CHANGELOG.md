@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0
+
+The engine root is a public early access page. It is one screen, with a title, a short line of support, the email form, and optional privacy and terms links.
+
+### Upgrade
+
+From 1.1.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.2.0`.
+2. Set any `landing_*` options in the initializer. Strings are used as stored. A proc runs in the view. From the engine view, call host routes through `main_app`.
+3. Open the engine root, or add `root to: "recording_studio_early_access/landing#show"` when that page should be the site root. Keep the engine mounted so the form can post.
+4. Rebuild Tailwind with `bin/rails tailwindcss:build`.
+
+`Signup::Component` arguments are unchanged. The new page passes `heading: nil`, `description: nil`, and `card: false`.
+
 ## 1.1.0
 
 The public form's email field and submit button are pills.
