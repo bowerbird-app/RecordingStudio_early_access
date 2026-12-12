@@ -6,7 +6,7 @@
 - Rails 8.1 or newer
 - Recording Studio 7 (`>= 7.0, < 8.0` in the gemspec; dummy GitHub tag `v7.0.0`)
 - Accessible dummy tag `v0.44.1`, Trashable dummy tag `v0.17.0` (`require: false`), Root Switchable dummy tag `v0.16.0`, Metrics dummy tag `v0.9.0`, and Cache dummy tag `v0.7.0`
-- FlatPack `v0.3.4` in the root Gemfile and the dummy Gemfile. The gemspec requires `flat_pack >= 0.3.4`
+- FlatPack `v0.3.5` in the root Gemfile and the dummy Gemfile. The gemspec requires `flat_pack >= 0.3.5`
 - Public RubyGems and GitHub access for dependency installation
 
 ## Verification

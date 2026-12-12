@@ -9,8 +9,9 @@ A valid email opens a dialog. The form stays on the page with the address cleare
 From 1.2.0:
 
 1. Point `recording_studio_early_access` at GitHub tag `v1.3.0`.
-2. Rebuild Tailwind with `bin/rails tailwindcss:build`.
-3. Set `success_title` or `landing_success_title` when you want a different title. A string is stored. A proc runs in the view.
+2. Point `flat_pack` at GitHub tag `v0.3.5`. The gemspec requires `flat_pack >= 0.3.5`. If you copied `flat_pack/variables.css` by hand, set `--form-control-padding-y` to `round(nearest, calc(var(--space-2) * var(--density)), 1px)`.
+3. Rebuild Tailwind with `bin/rails tailwindcss:build`.
+4. Set `success_title` or `landing_success_title` when you want a different title. A string is stored. A proc runs in the view.
 
 The other form arguments are unchanged. Invalid emails still show the error on the field. The engine registers its importmap. A second copy of that pin replaces it. Delete a copied signup template so the dialog can render.
 

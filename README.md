@@ -203,7 +203,7 @@ Registered addresses are not available on any public route.
 Tested with:
 
 - recording_studio v7.0.0
-- flat_pack v0.3.4 (`flat_pack >= 0.3.4` in the gemspec)
+- flat_pack v0.3.5 (`flat_pack >= 0.3.5` in the gemspec)
 - recording_studio_admin v2.19.1
 - recording_studio_logs v0.8.2
 - recording_studio_accessible v0.44.1
@@ -212,7 +212,7 @@ Tested with:
 - recording_studio_metrics v0.9.0
 - recording_studio_cache v0.7.0
 
-The gemspec stays on Admin 2.19.x (`< 2.20.0`). That release already accepts Flatpack 0.3.4.
+The gemspec stays on Admin 2.19.x (`< 2.20.0`). That release already accepts Flatpack 0.3.5.
 
 ## Upgrade
 
@@ -223,8 +223,9 @@ A valid email opens a Flatpack dialog. The form stays on the page, and the email
 From 1.2.0:
 
 1. Point `recording_studio_early_access` at GitHub tag `v1.3.0`.
-2. Rebuild Tailwind with `bin/rails tailwindcss:build`.
-3. Set `success_title` on `Signup::Component`, or `landing_success_title` in the initializer, when the default "You're on the list" is not the title you want. A string is stored. A proc runs in the view, the same way `landing_success_message` does.
+2. Point `flat_pack` at GitHub tag `v0.3.5`. The gemspec requires `flat_pack >= 0.3.5`. `--form-control-padding-y` is `round(nearest, calc(var(--space-2) * var(--density)), 1px)`, so a single-line field lines up with a medium button. If you copied `flat_pack/variables.css` by hand, update that token. The gem stylesheet already has it.
+3. Rebuild Tailwind with `bin/rails tailwindcss:build`.
+4. Set `success_title` on `Signup::Component`, or `landing_success_title` in the initializer, when the default "You're on the list" is not the title you want. A string is stored. A proc runs in the view, the same way `landing_success_message` does.
 
 The default message is "We'll send you updates and let you know when early access becomes available." A `success_message` you already set stays as you set it. `heading`, `description`, `button_text`, and `card` are unchanged. An invalid email still shows the error on the field. A duplicate address still shows the same dialog and still stores one row.
 

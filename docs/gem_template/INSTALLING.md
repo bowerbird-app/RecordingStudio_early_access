@@ -198,7 +198,7 @@ The `gem_template` helper provides access to all engine routes.
 
 ## RecordingStudio Host-App Check
 
-This template's dummy app uses Recording Studio `v7.0.0` (`>= 7.0, < 8.0` in the gemspec) and FlatPack `v0.3.4` (`flat_pack >= 0.3.4` in the gemspec). Keep `config.require_recordable_declarations = true` and declare every configured recordable with `recording_studio_recordable(...)`.
+This template's dummy app uses Recording Studio `v7.0.0` (`>= 7.0, < 8.0` in the gemspec) and FlatPack `v0.3.5` (`flat_pack >= 0.3.5` in the gemspec). Keep `config.require_recordable_declarations = true` and declare every configured recordable with `recording_studio_recordable(...)`.
 
 Look up a root with `RecordingStudio.root_recording_for(recordable)`. It returns `nil` when that recordable has no root. Create one with `RecordingStudio.create_root_recording!(recordable, actor:)`. Child recordings still need an explicit `parent_recording`. Set `config.authorize_write` so a present actor may write. Do not set `allow_unauthorized_writes`.
 

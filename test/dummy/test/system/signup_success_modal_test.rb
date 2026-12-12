@@ -86,9 +86,24 @@ class SignupSuccessModalTest < ApplicationSystemTestCase
     assert_field "Email address", with: ""
   end
 
+  test "the landing email field matches the button height" do
+    visit recording_studio_early_access.landing_path
+    set_viewport(1280, 800)
+    heights = field_heights
+    save_modal_shot("landing-desktop")
+    assert_in_delta heights["input"], heights["button"], 1,
+                    "email #{heights["input"]}px, button #{heights["button"]}px"
+    write_heights(heights)
+
+    set_viewport(390, 844)
+    save_modal_shot("landing-mobile")
+    mobile = field_heights
+    assert_in_delta mobile["input"], mobile["button"], 1
+  end
+
   private
 
-  def resize_to(width, height)
+  def set_viewport(width, height)
     page.driver.browser.manage.window.resize_to(width, height + 160)
     page.driver.browser.execute_cdp(
       "Emulation.setDeviceMetricsOverride",
@@ -97,7 +112,33 @@ class SignupSuccessModalTest < ApplicationSystemTestCase
       deviceScaleFactor: 1,
       mobile: width < 500
     )
+  end
+
+  def resize_to(width, height)
+    set_viewport(width, height)
     assert_selector "[role='dialog']", visible: true
+  end
+
+  def field_heights
+    page.evaluate_script(<<~JS)
+      (() => {
+        const input = document.querySelector("input[type='email']")
+        const button = document.querySelector("button[type='submit']")
+        return {
+          input: input.getBoundingClientRect().height,
+          button: button.getBoundingClientRect().height
+        }
+      })()
+    JS
+  end
+
+  def write_heights(heights)
+    return unless File.directory?("/opt/cursor")
+
+    File.write(
+      "/opt/cursor/artifacts/landing-heights.json",
+      JSON.generate(input: heights["input"], button: heights["button"])
+    )
   end
 
   def save_modal_shot(name)
