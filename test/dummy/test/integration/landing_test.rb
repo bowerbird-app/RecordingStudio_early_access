@@ -47,34 +47,7 @@ class LandingTest < ActionDispatch::IntegrationTest
     assert_select ".fp-on-backdrop input[name=email]", count: 0
     assert_select "input[name=email]"
     assert_includes response.body, "recording_studio_early_access/success_controller"
-    assert_includes response.body, "data-early-access-brand"
-    assert_includes response.body, "early_access/mark"
-    assert_includes response.body, "Bowerbird"
-    assert_includes response.body, 'alt=""'
-  end
-
-  test "a host proc supplies the logo and the name" do
-    @configuration.landing_site_logo = -> { "/marks#{main_app.privacy_path}.svg" }
-    @configuration.landing_site_name = -> { "Named at #{main_app.privacy_path}" }
-
-    get RecordingStudioEarlyAccess.landing_path
-
-    assert_response :success
-    assert_includes response.body, 'src="/marks/privacy.svg"'
-    assert_includes response.body, "Named at /privacy"
-  end
-
-  test "without a logo or a name the top left stays empty" do
-    @configuration.landing_site_logo = nil
-    @configuration.landing_site_name = nil
-
-    get recording_studio_early_access.landing_path
-
-    assert_response :success
-    assert_includes response.body, "Get early access"
     refute_includes response.body, "data-early-access-brand"
-    refute_includes response.body, "Bowerbird"
-    refute_includes response.body, "early_access/mark"
   end
 
   test "a host proc is evaluated in the view" do

@@ -86,22 +86,10 @@ class SignupSuccessModalTest < ApplicationSystemTestCase
     assert_field "Email address", with: ""
   end
 
-  test "the landing brand sits in the top left and stays clear of the title" do
-    visit recording_studio_early_access.landing_path
-    assert_text "Bowerbird"
-    assert_selector "[data-early-access-brand] img"
-
-    set_viewport(1280, 800)
-    save_modal_shot("landing-brand-desktop")
-    assert_brand_clear_of_title
-
-    set_viewport(390, 844)
-    save_modal_shot("landing-brand-mobile")
-    assert_brand_clear_of_title
-  end
-
   test "the landing column sits flush and stays inside the viewport" do
     visit recording_studio_early_access.landing_path
+    assert_no_selector "[data-early-access-brand]"
+    assert_no_text "Bowerbird"
     set_viewport(1280, 800)
     save_modal_shot("landing-centered-desktop")
     assert_column_flush
@@ -153,7 +141,7 @@ class SignupSuccessModalTest < ApplicationSystemTestCase
   def assert_column_flush(nav_height: nil, padding: nil)
     placement = page.evaluate_script(<<~JS)
       (() => {
-        const wrapper = document.querySelector(".fp-layout-column > .relative")
+        const wrapper = document.querySelector(".fp-layout-column > .flex-col")
         const nav = document.querySelector(".fp-layout-top-nav")
         const box = wrapper.getBoundingClientRect()
         const anchor = nav ? nav.getBoundingClientRect().bottom : 0
@@ -180,33 +168,6 @@ class SignupSuccessModalTest < ApplicationSystemTestCase
     refute_equal "0px", placement["padding"]
     assert_equal nav_height, placement["navHeight"] if nav_height
     assert_equal padding, placement["padding"] if padding
-  end
-
-  def assert_brand_clear_of_title
-    placement = page.evaluate_script(<<~JS)
-      (() => {
-        const brand = document.querySelector("[data-early-access-brand]").getBoundingClientRect()
-        const title = document.querySelector(".fp-hero-title").getBoundingClientRect()
-        const overlaps = !(
-          brand.right < title.left ||
-          brand.left > title.right ||
-          brand.bottom < title.top ||
-          brand.top > title.bottom
-        )
-        const titleCenter = (title.left + title.right) / 2
-        return {
-          overlaps: overlaps,
-          brandTop: brand.top,
-          brandLeft: brand.left,
-          titleOffset: Math.abs(titleCenter - (window.innerWidth / 2))
-        }
-      })()
-    JS
-
-    refute placement["overlaps"]
-    assert_operator placement["brandTop"], :<, 96
-    assert_operator placement["brandLeft"], :<, 96
-    assert_operator placement["titleOffset"], :<, 24
   end
 
   def field_heights

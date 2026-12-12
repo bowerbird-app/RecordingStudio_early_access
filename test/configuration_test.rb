@@ -61,8 +61,6 @@ class ConfigurationTest < Minitest::Test
     assert_equal "Get early access", @configuration.landing_title
     assert_equal "Be among the first to get access when we launch.", @configuration.landing_subtitle
     assert_nil @configuration.landing_background_image
-    assert_nil @configuration.landing_site_logo
-    assert_nil @configuration.landing_site_name
     assert_equal "Get early access", @configuration.landing_button_text
     assert_equal "You're on the list", @configuration.landing_success_title
     assert_equal "We'll send you updates and let you know when early access becomes available.",
@@ -99,8 +97,6 @@ class ConfigurationTest < Minitest::Test
 
     assert_equal "Get early access", result.fetch(:landing_title)
     assert_nil result.fetch(:landing_background_image)
-    assert_nil result.fetch(:landing_site_logo)
-    assert_nil result.fetch(:landing_site_name)
     assert_equal "Privacy Statement", result.fetch(:landing_privacy_label)
   end
 

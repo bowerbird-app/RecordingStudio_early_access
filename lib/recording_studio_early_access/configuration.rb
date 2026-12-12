@@ -6,8 +6,6 @@ module RecordingStudioEarlyAccess
       landing_title: "Get early access",
       landing_subtitle: "Be among the first to get access when we launch.",
       landing_background_image: nil,
-      landing_site_logo: nil,
-      landing_site_name: nil,
       landing_button_text: "Get early access",
       landing_success_title: "You're on the list",
       landing_success_message: "We'll send you updates and let you know when early access becomes available.",

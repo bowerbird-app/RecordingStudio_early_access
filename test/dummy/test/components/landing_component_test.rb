@@ -63,73 +63,6 @@ class LandingComponentTest < ViewComponent::TestCase
     refute_includes rendered_content, "<nav"
   end
 
-  test "an unconfigured landing page renders no brand" do
-    with_brand_config(nil, nil) do
-      render_inline RecordingStudioEarlyAccess::Landing::Component.new
-    end
-
-    refute_includes rendered_content, "data-early-access-brand"
-    refute_includes rendered_content, "<img"
-  end
-
-  test "configured logo and name render together and keyword overrides replace them" do
-    with_brand_config("/from-config.svg", "From config") do
-      render_inline RecordingStudioEarlyAccess::Landing::Component.new
-    end
-
-    assert_includes rendered_content, "data-early-access-brand"
-    assert_includes rendered_content, 'src="/from-config.svg"'
-    assert_includes rendered_content, "From config"
-    assert_includes rendered_content, 'alt=""'
-
-    with_brand_config("/from-config.svg", "From config") do
-      render_inline RecordingStudioEarlyAccess::Landing::Component.new(
-        site_logo: "/from-the-call.svg",
-        site_name: "From the call"
-      )
-    end
-
-    assert_includes rendered_content, 'src="/from-the-call.svg"'
-    assert_includes rendered_content, "From the call"
-    refute_includes rendered_content, "/from-config.svg"
-    refute_includes rendered_content, "From config"
-  end
-
-  test "logo only and name only each render a single lockup" do
-    render_inline RecordingStudioEarlyAccess::Landing::Component.new(
-      site_logo: "/mark-only.svg",
-      site_name: nil
-    )
-
-    assert_includes rendered_content, 'src="/mark-only.svg"'
-    assert_includes rendered_content, 'alt="Site"'
-    refute_includes rendered_content, "fp-type-body"
-
-    render_inline RecordingStudioEarlyAccess::Landing::Component.new(
-      site_logo: nil,
-      site_name: "Name only"
-    )
-
-    assert_includes rendered_content, "Name only"
-    assert_includes rendered_content, "fp-type-body"
-    refute_includes rendered_content, "<img"
-  end
-
-  test "a brand slot replaces the logo and the name" do
-    component = RecordingStudioEarlyAccess::Landing::Component.new(
-      site_logo: "/hidden.svg",
-      site_name: "Hidden name"
-    )
-    component.with_brand { "<span>Custom mark</span>".html_safe }
-
-    render_inline component
-
-    assert_includes rendered_content, "Custom mark"
-    assert_includes rendered_content, "data-early-access-brand"
-    refute_includes rendered_content, "Hidden name"
-    refute_includes rendered_content, "/hidden.svg"
-  end
-
   test "the default success copy matches the signup form" do
     defaults = RecordingStudioEarlyAccess::Configuration::LANDING_DEFAULTS
 
@@ -137,21 +70,5 @@ class LandingComponentTest < ViewComponent::TestCase
                  defaults.fetch(:landing_success_title)
     assert_equal RecordingStudioEarlyAccess::Signup::Component::DEFAULT_SUCCESS,
                  defaults.fetch(:landing_success_message)
-    assert_nil defaults.fetch(:landing_site_logo)
-    assert_nil defaults.fetch(:landing_site_name)
-  end
-
-  private
-
-  def with_brand_config(logo, name)
-    configuration = RecordingStudioEarlyAccess.configuration
-    previous_logo = configuration.landing_site_logo
-    previous_name = configuration.landing_site_name
-    configuration.landing_site_logo = logo
-    configuration.landing_site_name = name
-    yield
-  ensure
-    configuration.landing_site_logo = previous_logo
-    configuration.landing_site_name = previous_name
   end
 end

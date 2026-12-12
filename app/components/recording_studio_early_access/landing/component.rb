@@ -3,8 +3,6 @@
 module RecordingStudioEarlyAccess
   module Landing
     class Component < ViewComponent::Base
-      renders_one :brand
-
       def initialize(**overrides)
         super()
         @overrides = overrides.symbolize_keys
@@ -20,18 +18,6 @@ module RecordingStudioEarlyAccess
 
       def background_image(view = nil)
         read(:background_image, view).to_s.strip.presence
-      end
-
-      def site_logo
-        read(:site_logo).to_s.strip.presence
-      end
-
-      def site_name
-        read(:site_name).to_s.strip.presence
-      end
-
-      def show_brand?
-        brand? || site_logo.present? || site_name.present?
       end
 
       def button_text

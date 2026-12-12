@@ -117,7 +117,7 @@ root to: "recording_studio_early_access/landing#show"
 mount RecordingStudioEarlyAccess::Engine, at: "/early_access"
 ```
 
-The page uses Recording Studio's default layout, full width, and a background image when one is set. The column is a title, one line of support, and the email field with its button. A site mark can sit in the top left. The title stays centered. The title, subtitle, site name, and legal links use the backdrop text color. The email field keeps the normal surface color, so the address and its placeholder stay readable on the pill. The success dialog is Flatpack's modal. Opening it moves the dialog to the document body, so the title and the message use the modal surface color. Privacy and terms links sit at the bottom when their URLs are set. With neither URL set, that footer is left out.
+The page uses Recording Studio's default layout, full width, and a background image when one is set. The column is a title, one line of support, and the email field with its button. The title stays centered. The title, subtitle, and legal links use the backdrop text color. The email field keeps the normal surface color, so the address and its placeholder stay readable on the pill. The success dialog is Flatpack's modal. Opening it moves the dialog to the document body, so the title and the message use the modal surface color. Privacy and terms links sit at the bottom when their URLs are set. With neither URL set, that footer is left out.
 
 Set the copy in the initializer. A string is used as stored. A proc runs in the view, so it can call a route helper. From the engine view, host routes go through `main_app`.
 
@@ -126,8 +126,6 @@ RecordingStudioEarlyAccess.configure do |config|
   config.landing_title = "Get early access"
   config.landing_subtitle = "Be among the first to get access when we launch."
   config.landing_background_image = "early_access/hero.jpg"
-  config.landing_site_logo = "early_access/mark.svg"
-  config.landing_site_name = "Bowerbird"
   config.landing_button_text = "Get early access"
   config.landing_success_title = "You're on the list"
   config.landing_success_message = "We'll send you updates and let you know when early access becomes available."
@@ -138,18 +136,7 @@ RecordingStudioEarlyAccess.configure do |config|
 end
 ```
 
-`landing_background_image` is an asset path or a URL passed to `recording_studio_background_image`. `nil` leaves the page on the normal surface. `landing_site_logo` is an image path or URL. `landing_site_name` is the word beside it. Either can be a string or a proc, the same way the background image can. Both default to `nil`, and the top left stays empty until one of them is set. A logo alone, or a name alone, still renders. Privacy and terms URLs default to `nil`.
-
-Pass a `brand` slot when the mark is not a single image. The slot replaces the logo and the name.
-
-```erb
-<%= render RecordingStudioEarlyAccess::Landing::Component.new do |landing| %>
-  <% landing.with_brand do %>
-    <%= image_tag "mark.svg", alt: "" %>
-    <span>Bowerbird</span>
-  <% end %>
-<% end %>
-```
+`landing_background_image` is an asset path or a URL passed to `recording_studio_background_image`. `nil` leaves the page on the normal surface. Privacy and terms URLs default to `nil`. A site name and logo belong on the host layout, not on this page.
 
 You can change the page in three ways.
 
@@ -240,7 +227,7 @@ From 1.2.0:
 3. Rebuild Tailwind with `bin/rails tailwindcss:build`.
 4. Set `success_title` on `Signup::Component`, or `landing_success_title` in the initializer, when the default "You're on the list" is not the title you want. A string is stored. A proc runs in the view, the same way `landing_success_message` does.
 
-The default message is "We'll send you updates and let you know when early access becomes available." Set `landing_site_logo` and `landing_site_name`, or pass a `brand` slot on `Landing::Component`, when the page should show a mark in the top left. Both default to nothing, so an existing page stays as it is. The gemspec allows `recording_studio_admin` `>= 2.15.0`, `< 3.0`. Drop a Bundler override that existed only to pass `< 2.20.0`. A `success_message` you already set stays as you set it. `heading`, `description`, `button_text`, and `card` are unchanged. An invalid email still shows the error on the field. A duplicate address still shows the same dialog and still stores one row.
+The default message is "We'll send you updates and let you know when early access becomes available." The gemspec allows `recording_studio_admin` `>= 2.15.0`, `< 3.0`. Drop a Bundler override that existed only to pass `< 2.20.0`. A `success_message` you already set stays as you set it. `heading`, `description`, `button_text`, and `card` are unchanged. An invalid email still shows the error on the field. A duplicate address still shows the same dialog and still stores one row.
 
 The engine adds its importmap before the host map, the same way Flatpack does. That pin loads the controller that opens the dialog. A second copy of the pin in the host `config/importmap.rb` replaces it. Delete a copied signup template so the dialog can render.
 
