@@ -2,7 +2,7 @@
 
 ## 1.3.0
 
-A valid email opens a dialog. The form stays on the page with the address cleared. The dialog title defaults to "You're on the list". The message is "We'll send you updates and let you know when early access becomes available."
+A valid email opens a dialog. The form stays on the page with the address cleared. The dialog title defaults to "You're on the list". The message is "We'll send you updates and let you know when early access becomes available." The landing page can show a site mark in the top left.
 
 ### Upgrade
 
@@ -12,6 +12,7 @@ From 1.2.0:
 2. Point `flat_pack` at GitHub tag `v0.3.5`. The gemspec requires `flat_pack >= 0.3.5`. If you copied `flat_pack/variables.css` by hand, set `--form-control-padding-y` to `round(nearest, calc(var(--space-2) * var(--density)), 1px)`.
 3. Rebuild Tailwind with `bin/rails tailwindcss:build`.
 4. Set `success_title` or `landing_success_title` when you want a different title. A string is stored. A proc runs in the view.
+5. Set `landing_site_logo` and `landing_site_name`, or render a `brand` slot, when the page should show a mark in the top left. Both default to nothing.
 
 The other form arguments are unchanged. Invalid emails still show the error on the field. The engine registers its importmap. A second copy of that pin replaces it. Delete a copied signup template so the dialog can render.
 

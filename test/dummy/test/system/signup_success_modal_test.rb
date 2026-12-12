@@ -86,6 +86,20 @@ class SignupSuccessModalTest < ApplicationSystemTestCase
     assert_field "Email address", with: ""
   end
 
+  test "the landing brand sits in the top left and stays clear of the title" do
+    visit recording_studio_early_access.landing_path
+    assert_text "Bowerbird"
+    assert_selector "[data-early-access-brand] img"
+
+    set_viewport(1280, 800)
+    save_modal_shot("landing-brand-desktop")
+    assert_brand_clear_of_title
+
+    set_viewport(390, 844)
+    save_modal_shot("landing-brand-mobile")
+    assert_brand_clear_of_title
+  end
+
   test "the landing email field matches the button height" do
     visit recording_studio_early_access.landing_path
     set_viewport(1280, 800)
@@ -117,6 +131,33 @@ class SignupSuccessModalTest < ApplicationSystemTestCase
   def resize_to(width, height)
     set_viewport(width, height)
     assert_selector "[role='dialog']", visible: true
+  end
+
+  def assert_brand_clear_of_title
+    placement = page.evaluate_script(<<~JS)
+      (() => {
+        const brand = document.querySelector("[data-early-access-brand]").getBoundingClientRect()
+        const title = document.querySelector(".fp-hero-title").getBoundingClientRect()
+        const overlaps = !(
+          brand.right < title.left ||
+          brand.left > title.right ||
+          brand.bottom < title.top ||
+          brand.top > title.bottom
+        )
+        const titleCenter = (title.left + title.right) / 2
+        return {
+          overlaps: overlaps,
+          brandTop: brand.top,
+          brandLeft: brand.left,
+          titleOffset: Math.abs(titleCenter - (window.innerWidth / 2))
+        }
+      })()
+    JS
+
+    refute placement["overlaps"]
+    assert_operator placement["brandTop"], :<, 96
+    assert_operator placement["brandLeft"], :<, 96
+    assert_operator placement["titleOffset"], :<, 24
   end
 
   def field_heights

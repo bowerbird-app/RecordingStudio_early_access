@@ -5,6 +5,8 @@ RecordingStudioEarlyAccess.configure do |config|
   # config.landing_title = "Get early access"
   # config.landing_subtitle = "Be among the first to get access when we launch."
   # config.landing_background_image = "early_access/hero.jpg"
+  # config.landing_site_logo = "early_access/mark.svg"
+  # config.landing_site_name = "Bowerbird"
   # config.landing_button_text = "Get early access"
   # config.landing_success_title = "You're on the list"
   # config.landing_success_message = "We'll send you updates and let you know when early access becomes available."
