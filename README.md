@@ -9,8 +9,8 @@ People submit an email from a form you embed on a public page. The gem stores on
 Add the gem and the Recording Studio Admin stack to the host `Gemfile`. These gems are not on RubyGems:
 
 ```ruby
-gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.2.0"
-gem "recording_studio_admin", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.19.1"
+gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.3.0"
+gem "recording_studio_admin", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.1"
 gem "recording_studio_logs", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"
 ```
 
@@ -63,7 +63,7 @@ Render the component where a login or signup button would have been:
 
 The email field and the button sit on one line on a wide screen and stack, each full width, on a narrow screen. Both are pills. The field uses the placeholder "Email address" and keeps that name for assistive technology, without a visible label.
 
-The form posts inside a Turbo Frame, so the page does not reload. The host page needs Turbo, which Rails provides when `application.js` imports `@hotwired/turbo-rails`. A valid email, including one that was already submitted, shows the success message. An empty or invalid email shows the error on the field. Submitting the same address twice stores one row.
+The form posts inside a Turbo Frame, so the page does not reload. The host page needs Turbo, which Rails provides when `application.js` imports `@hotwired/turbo-rails`. A valid email, including one that was already submitted, opens a dialog. The title defaults to "You're on the list", and the success message is the sentence under it. Done, the close control, Escape, and the backdrop all dismiss the dialog. The form stays where it was, with the email field cleared. An empty or invalid email shows the error on the field and does not open the dialog. Submitting the same address twice stores one row and shows the same dialog.
 
 A public page can show the form only while collection is on, and show login and signup otherwise:
 
@@ -85,6 +85,7 @@ Use your own login and signup paths. The gem does not provide them.
   heading: "Join the list",
   description: "We will write when it opens.",
   button_text: "Join",
+  success_title: "You're in",
   success_message: "You are on the list."
 ) %>
 
@@ -96,7 +97,8 @@ Pass `heading: nil` (or `""`) to hide the heading, `description: nil` to hide th
 - Heading: Get early access
 - Description: Be among the first to get access when we launch.
 - Button: Get early access
-- Success: You're on the list. We'll let you know when early access becomes available.
+- Success title: You're on the list
+- Success: We'll send you updates and let you know when early access becomes available.
 
 ## Landing page
 
@@ -115,7 +117,7 @@ root to: "recording_studio_early_access/landing#show"
 mount RecordingStudioEarlyAccess::Engine, at: "/early_access"
 ```
 
-The page uses Recording Studio's default layout, full width, and a background image when one is set. The column is a title, one line of support, and the email field with its button. The title, subtitle, and legal links use the backdrop text color. The email field keeps the normal surface color, so the address and its placeholder stay readable on the pill. Privacy and terms links sit at the bottom when their URLs are set. With neither URL set, that footer is left out.
+The page uses Recording Studio's default layout, full width, and the bundled hero. The column is a title, one line of support, and the email field with its button. The title stays centered. The title, subtitle, and legal links use the backdrop text color. The email field keeps the normal surface color, so the address and its placeholder stay readable on the pill. The success dialog is Flatpack's modal. Opening it moves the dialog to the document body, so the title and the message use the modal surface color. Privacy and terms links sit at the bottom when their URLs are set. With neither URL set, that footer is left out.
 
 Set the copy in the initializer. A string is used as stored. A proc runs in the view, so it can call a route helper. From the engine view, host routes go through `main_app`.
 
@@ -123,9 +125,9 @@ Set the copy in the initializer. A string is used as stored. A proc runs in the 
 RecordingStudioEarlyAccess.configure do |config|
   config.landing_title = "Get early access"
   config.landing_subtitle = "Be among the first to get access when we launch."
-  config.landing_background_image = "early_access/hero.jpg"
   config.landing_button_text = "Get early access"
-  config.landing_success_message = "You're on the list. We'll let you know when early access becomes available."
+  config.landing_success_title = "You're on the list"
+  config.landing_success_message = "We'll send you updates and let you know when early access becomes available."
   config.landing_privacy_label = "Privacy Statement"
   config.landing_terms_label = "Terms & Conditions"
   config.landing_privacy_url = -> { main_app.privacy_path }
@@ -133,7 +135,7 @@ RecordingStudioEarlyAccess.configure do |config|
 end
 ```
 
-`landing_background_image` is an asset path or a URL passed to `recording_studio_background_image`. `nil` leaves the page on the normal surface. The other defaults match the list above. Privacy and terms URLs default to `nil`.
+The bundled image is `recording_studio_early_access/hero.jpg`. Leave `landing_background_image` unset to use it. A string is an asset path or a URL passed to `recording_studio_background_image`. A proc runs in the view. `nil` leaves the page on the normal surface. Privacy and terms URLs default to `nil`. A site name and logo belong on the host layout, not on this page.
 
 You can change the page in three ways.
 
@@ -200,8 +202,8 @@ Registered addresses are not available on any public route.
 Tested with:
 
 - recording_studio v7.0.0
-- flat_pack v0.3.4 (`flat_pack >= 0.3.4` in the gemspec)
-- recording_studio_admin v2.19.1
+- flat_pack v0.3.5 (`flat_pack >= 0.3.5` in the gemspec)
+- recording_studio_admin v2.25.1
 - recording_studio_logs v0.8.2
 - recording_studio_accessible v0.44.1
 - recording_studio_trashable v0.17.0
@@ -209,9 +211,24 @@ Tested with:
 - recording_studio_metrics v0.9.0
 - recording_studio_cache v0.7.0
 
-The gemspec stays on Admin 2.19.x (`< 2.20.0`). That release already accepts Flatpack 0.3.4.
+The gemspec allows Admin 2.x (`>= 2.15.0`, `< 3.0`). This app is tested with 2.25.1. That release accepts Flatpack 0.3.5.
 
 ## Upgrade
+
+### 1.3.0
+
+A valid email opens a Flatpack dialog. The form stays on the page, and the email field is cleared when the dialog closes.
+
+From 1.2.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.3.0`.
+2. Point `flat_pack` at GitHub tag `v0.3.5`. The gemspec requires `flat_pack >= 0.3.5`. `--form-control-padding-y` is `round(nearest, calc(var(--space-2) * var(--density)), 1px)`, so a single-line field lines up with a medium button. If you copied `flat_pack/variables.css` by hand, update that token. The gem stylesheet already has it.
+3. Rebuild Tailwind with `bin/rails tailwindcss:build`.
+4. Set `success_title` on `Signup::Component`, or `landing_success_title` in the initializer, when the default "You're on the list" is not the title you want. A string is stored. A proc runs in the view, the same way `landing_success_message` does.
+
+The default message is "We'll send you updates and let you know when early access becomes available." The landing page shows the bundled hero. Set `landing_background_image` to a path or a proc to replace it, or to `nil` to keep the plain surface. Delete a host image that only existed to supply this backdrop. The gemspec allows `recording_studio_admin` `>= 2.15.0`, `< 3.0`. Drop a Bundler override that existed only to pass `< 2.20.0`. A `success_message` you already set stays as you set it. `heading`, `description`, `button_text`, and `card` are unchanged. An invalid email still shows the error on the field. A duplicate address still shows the same dialog and still stores one row.
+
+The engine adds its importmap before the host map, the same way Flatpack does. That pin loads the controller that opens the dialog. A second copy of the pin in the host `config/importmap.rb` replaces it. Delete a copied signup template so the dialog can render.
 
 ### 1.2.0
 

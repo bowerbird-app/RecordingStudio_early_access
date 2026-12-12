@@ -268,6 +268,31 @@ class EngineTest < Minitest::Test
     assert_equal expected_keys, RecordingStudioEarlyAccess::Engine.send(:extension_keys_for, namespaced)
   end
 
+  def test_importmap_initializer_appends_the_engine_map
+    paths = []
+    app = Struct.new(:config).new(Struct.new(:importmap, :assets).new(Struct.new(:paths).new(paths), nil))
+
+    find_initializer("recording_studio_early_access.importmap").block.call(app)
+
+    assert_includes paths, RecordingStudioEarlyAccess::Engine.root.join("config/importmap.rb")
+  end
+
+  def test_assets_initializer_appends_the_javascript_path
+    paths = []
+    app = Struct.new(:config).new(Struct.new(:assets).new(Struct.new(:paths).new(paths)))
+
+    find_initializer("recording_studio_early_access.assets").block.call(app)
+
+    assert_includes paths, RecordingStudioEarlyAccess::Engine.root.join("app/javascript")
+  end
+
+  def test_frontend_initializers_skip_a_host_without_those_configs
+    app = Struct.new(:config).new(Object.new)
+
+    find_initializer("recording_studio_early_access.assets").block.call(app)
+    find_initializer("recording_studio_early_access.importmap").block.call(app)
+  end
+
   def test_extension_keys_for_removes_duplicate_names
     plain = Class.new do
       def self.name

@@ -24,6 +24,10 @@ module RecordingStudioEarlyAccess
         read(:button_text).presence
       end
 
+      def success_title
+        read(:success_title).presence
+      end
+
       def success_message
         read(:success_message).presence
       end
@@ -38,6 +42,7 @@ module RecordingStudioEarlyAccess
       def signup_component
         options = { heading: nil, description: nil, card: false }
         options[:button_text] = button_text if button_text.present?
+        options[:success_title] = success_title if success_title.present?
         options[:success_message] = success_message if success_message.present?
         Signup::Component.new(**options)
       end

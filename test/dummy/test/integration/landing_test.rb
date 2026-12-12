@@ -32,7 +32,7 @@ class LandingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "fp-text-pretty"
     assert_includes response.body, 'data-fp-page-layout-width="full"'
     assert_includes response.body, 'data-flat-pack-layout-background="true"'
-    assert_includes response.body, "early_access/hero"
+    assert_includes response.body, "recording_studio_early_access/hero"
     assert_includes response.body, 'placeholder="Email address"'
     assert_match(/name="card"[^>]*value="false"/, response.body)
     refute_includes response.body, "fp-card"
@@ -46,15 +46,38 @@ class LandingTest < ActionDispatch::IntegrationTest
     assert_select ".fp-on-backdrop .fp-hero-title"
     assert_select ".fp-on-backdrop input[name=email]", count: 0
     assert_select "input[name=email]"
+    assert_includes response.body, "recording_studio_early_access/success_controller"
+    refute_includes response.body, "data-early-access-brand"
+  end
+
+  test "the bundled hero is served from the engine" do
+    image_root = RecordingStudioEarlyAccess::Engine.root.join("app/assets/images")
+    paths = Rails.application.config.assets.paths.map { |path| Pathname(path).expand_path }
+
+    assert_includes paths, image_root
+
+    get recording_studio_early_access.landing_path
+
+    assert_response :success
+    src = response.body[/src="([^"]*recording_studio_early_access\/hero[^"]*)"/, 1]
+    assert src
+
+    get src
+
+    assert_response :success
+    assert_equal "image/jpeg", response.media_type
+    assert_operator response.body.bytesize, :>, 0
   end
 
   test "a host proc is evaluated in the view" do
     @configuration.landing_subtitle = -> { "Write-up lives at #{main_app.privacy_path}" }
+    @configuration.landing_success_title = -> { "Joined via #{main_app.privacy_path}" }
 
     get RecordingStudioEarlyAccess.landing_path
 
     assert_response :success
     assert_includes response.body, "Write-up lives at /privacy"
+    assert_includes response.body, "Joined via /privacy"
   end
 
   test "without a background image or legal urls the page stays on the default surface" do
@@ -68,7 +91,7 @@ class LandingTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Join the list"
     refute_includes response.body, "data-flat-pack-layout-background"
-    refute_includes response.body, "early_access/hero"
+    refute_includes response.body, "recording_studio_early_access/hero"
     refute_includes response.body, "<footer"
     refute_includes response.body, "<nav"
   end
@@ -99,8 +122,13 @@ class LandingTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "You&#39;re on the list"
     assert_includes response.body, "turbo-frame"
-    refute_includes response.body, "<form"
+    assert_includes response.body, "<form"
+    assert_includes response.body, 'role="dialog"'
+    assert_includes response.body, 'placeholder="Email address"'
+    assert_includes response.body, ">Done</span>"
     refute_includes response.body, "fp-card"
+    refute_includes response.body, "fp-on-backdrop"
+    refute_includes response.body, email
     assert RecordingStudioEarlyAccess::Registration.exists?(email: email)
   end
 

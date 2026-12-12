@@ -42,20 +42,28 @@ class EarlyAccessTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "You are on the list."
+    assert_includes response.body, "Join the list"
     assert_includes response.body, RecordingStudioEarlyAccess::Signup::Component::FRAME_ID
-    refute_includes response.body, "Join the list"
+    assert_includes response.body, "<form"
+    assert_includes response.body, 'role="dialog"'
+    assert_includes response.body, ">Done</span>"
   end
 
   test "registers a normalised email without reloading the page" do
     post signup_path, params: {
       email: "  Ada.List@Example.com ",
-      success_message: "You're on the list. We'll let you know when early access becomes available."
+      success_message: "We'll send you updates and let you know when early access becomes available."
     }, headers: turbo_headers
 
     assert_response :success
     assert_includes response.body, "You&#39;re on the list"
+    assert_includes response.body, "We&#39;ll send you updates and let you know when early access becomes available."
     refute_includes response.body, "&amp;#39;"
     assert_includes response.body, "turbo-frame"
+    assert_includes response.body, "<form"
+    assert_includes response.body, 'role="dialog"'
+    assert_includes response.body, 'placeholder="Email address"'
+    refute_includes response.body, "ada.list@example.com"
     assert RecordingStudioEarlyAccess::Registration.exists?(email: "ada.list@example.com")
   end
 
@@ -74,6 +82,7 @@ class EarlyAccessTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_includes response.body, "Enter a valid email address."
+    refute_includes response.body, 'role="dialog"'
     assert_includes response.body, "Join"
     assert_match(/name="card"[^>]*value="false"/, response.body)
     refute_includes response.body, "fp-heading"
@@ -84,6 +93,9 @@ class EarlyAccessTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "on the list"
+    assert_includes response.body, "<form"
+    assert_includes response.body, 'role="dialog"'
+    assert_includes response.body, 'placeholder="Email address"'
     refute_includes response.body, "fp-heading"
     refute_includes response.body, "fp-card"
     refute_includes response.body, "Get early access"
@@ -95,11 +107,13 @@ class EarlyAccessTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_includes response.body, "Enter an email address."
+    refute_includes response.body, 'role="dialog"'
 
     post signup_path, params: { email: "not-an-email" }
 
     assert_response :unprocessable_entity
     assert_includes response.body, "Enter a valid email address."
+    refute_includes response.body, 'role="dialog"'
     refute RecordingStudioEarlyAccess::Registration.exists?(email: "not-an-email")
   end
 
@@ -108,6 +122,10 @@ class EarlyAccessTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "on the list"
+    assert_includes response.body, 'role="dialog"'
+    assert_includes response.body, "<form"
+    refute_includes response.body, "already"
+    refute_includes response.body, "ada.dup@example.com"
     assert_equal 1, RecordingStudioEarlyAccess::Registration.where(email: "ada.dup@example.com").count
   end
 

@@ -60,9 +60,11 @@ class ConfigurationTest < Minitest::Test
   def test_landing_defaults
     assert_equal "Get early access", @configuration.landing_title
     assert_equal "Be among the first to get access when we launch.", @configuration.landing_subtitle
-    assert_nil @configuration.landing_background_image
+    assert_equal "/assets/recording_studio_early_access/hero.jpg",
+                 resolve_background(@configuration.landing_background_image)
     assert_equal "Get early access", @configuration.landing_button_text
-    assert_equal "You're on the list. We'll let you know when early access becomes available.",
+    assert_equal "You're on the list", @configuration.landing_success_title
+    assert_equal "We'll send you updates and let you know when early access becomes available.",
                  @configuration.landing_success_message
     assert_nil @configuration.landing_privacy_url
     assert_equal "Privacy Statement", @configuration.landing_privacy_label
@@ -85,16 +87,39 @@ class ConfigurationTest < Minitest::Test
     assert_equal "/privacy", @configuration.resolve(:landing_privacy_url, view)
 
     @configuration.landing_terms_url = -> { privacy_path }
+    @configuration.landing_success_title = -> { "List for #{privacy_path}" }
 
     assert_equal "/from-the-view", @configuration.resolve(:landing_terms_url, view)
+    assert_equal "List for /from-the-view", @configuration.resolve(:landing_success_title, view)
   end
 
   def test_to_h_includes_landing_settings
     result = @configuration.to_h
 
     assert_equal "Get early access", result.fetch(:landing_title)
-    assert_nil result.fetch(:landing_background_image)
+    assert_equal "/assets/recording_studio_early_access/hero.jpg",
+                 resolve_background(result.fetch(:landing_background_image))
     assert_equal "Privacy Statement", result.fetch(:landing_privacy_label)
+  end
+
+  def test_background_image_accepts_a_string_a_proc_or_nil
+    view = Object.new
+    view.define_singleton_method(:privacy_path) { "/privacy" }
+
+    @configuration.landing_background_image = "brand/sky.jpg"
+    assert_equal "brand/sky.jpg", @configuration.resolve(:landing_background_image, view)
+
+    @configuration.landing_background_image = -> { privacy_path }
+    assert_equal "/privacy", @configuration.resolve(:landing_background_image, view)
+
+    @configuration.landing_background_image = nil
+    assert_nil @configuration.resolve(:landing_background_image, view)
+  end
+
+  def resolve_background(image)
+    view = Object.new
+    view.define_singleton_method(:asset_path) { |path| "/assets/#{path}" }
+    view.instance_exec(&image)
   end
 
   def test_enabled_predicate_reads_configuration

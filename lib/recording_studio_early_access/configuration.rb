@@ -5,9 +5,10 @@ module RecordingStudioEarlyAccess
     LANDING_DEFAULTS = {
       landing_title: "Get early access",
       landing_subtitle: "Be among the first to get access when we launch.",
-      landing_background_image: nil,
+      landing_background_image: -> { asset_path("recording_studio_early_access/hero.jpg") },
       landing_button_text: "Get early access",
-      landing_success_message: "You're on the list. We'll let you know when early access becomes available.",
+      landing_success_title: "You're on the list",
+      landing_success_message: "We'll send you updates and let you know when early access becomes available.",
       landing_privacy_url: nil,
       landing_privacy_label: "Privacy Statement",
       landing_terms_url: nil,

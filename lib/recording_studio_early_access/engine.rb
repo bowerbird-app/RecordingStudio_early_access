@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "recording_studio_early_access/frontend"
+
 module RecordingStudioEarlyAccess
   class Engine < ::Rails::Engine
     isolate_namespace RecordingStudioEarlyAccess
@@ -122,6 +124,8 @@ module RecordingStudioEarlyAccess
         end
       end
     end
+
+    include Frontend
 
     initializer "recording_studio_early_access.admin", before: :eager_load! do
       require "recording_studio_admin"
