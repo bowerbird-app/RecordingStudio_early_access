@@ -35,14 +35,18 @@ module RecordingStudioEarlyAccess
         read(:success_message).presence
       end
 
-      def player
-        return @player if defined?(@player)
+      def video_frames
+        return @video_frames if defined?(@video_frames)
 
-        @player = LandingVideo.resolve(read(:video_url))
+        @video_frames = LandingVideo.frames(read(:video_url), read(:mobile_video_url))
       end
 
       def player?
-        !player.nil?
+        video_frames.any?
+      end
+
+      def player
+        video_frames.first&.player
       end
 
       def video_button_text
@@ -77,7 +81,8 @@ module RecordingStudioEarlyAccess
       def video_modal_data
         opened = "flat-pack:modal-opened->#{VIDEO_CONTROLLER}#mount"
         closed = "flat-pack:modal-closed->#{VIDEO_CONTROLLER}#teardown"
-        { controller: VIDEO_CONTROLLER, action: "#{opened} #{closed}" }
+        cache = "turbo:before-cache@document->#{VIDEO_CONTROLLER}#teardown"
+        { controller: VIDEO_CONTROLLER, action: "#{opened} #{closed} #{cache}" }
       end
 
       def legal_links

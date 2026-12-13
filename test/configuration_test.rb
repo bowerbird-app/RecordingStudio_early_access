@@ -71,6 +71,7 @@ class ConfigurationTest < Minitest::Test
     assert_nil @configuration.landing_terms_url
     assert_equal "Terms & Conditions", @configuration.landing_terms_label
     assert_nil @configuration.landing_video_url
+    assert_nil @configuration.landing_mobile_video_url
     assert_equal "Watch video", @configuration.landing_video_button_text
     assert_nil @configuration.landing_video_title
   end
@@ -103,6 +104,22 @@ class ConfigurationTest < Minitest::Test
     assert_equal "/assets/recording_studio_early_access/hero.jpg",
                  resolve_background(result.fetch(:landing_background_image))
     assert_equal "Privacy Statement", result.fetch(:landing_privacy_label)
+  end
+
+  def test_mobile_video_url_accepts_a_string_a_proc_or_nil
+    view = Object.new
+    view.define_singleton_method(:privacy_path) { "/privacy" }
+
+    assert_nil @configuration.resolve(:landing_mobile_video_url, view)
+
+    @configuration.landing_mobile_video_url = "https://cdn.example.com/tall.mp4"
+    assert_equal "https://cdn.example.com/tall.mp4", @configuration.resolve(:landing_mobile_video_url, view)
+
+    @configuration.landing_mobile_video_url = -> { "#{privacy_path}.mp4" }
+    assert_equal "/privacy.mp4", @configuration.resolve(:landing_mobile_video_url, view)
+
+    @configuration.landing_mobile_video_url = nil
+    assert_nil @configuration.resolve(:landing_mobile_video_url, view)
   end
 
   def test_background_image_accepts_a_string_a_proc_or_nil

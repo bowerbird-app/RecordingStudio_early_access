@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.5.0
+
+The landing page can play a portrait video on a phone. `landing_mobile_video_url` is optional. When it is unset, `landing_video_url` still plays on every screen, matching 1.4.0.
+
+Set both and a screen up to 767px wide plays the mobile URL. A wider screen plays `landing_video_url`. Set only the mobile URL and that player is used on every screen. The dialog mounts one player when it opens and removes it when it closes. A direct `.mp4` or `.webm` on the mobile setting uses a 9:16 frame. YouTube Shorts and a portrait Vimeo video keep their own ratio. The portrait frame is width-capped so it fits in the dialog.
+
+### Upgrade
+
+From 1.4.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.5.0`.
+2. Rebuild Tailwind with `bin/rails tailwindcss:build`.
+3. Set `landing_mobile_video_url`, or pass `mobile_video_url:` to `Landing::Component`, when a phone should play a different video. A string is stored. A proc runs in the view.
+4. Leave the new setting unset to keep the 1.4.0 behavior.
+
 ## 1.4.0
 
 The landing page can include a play button above the headline. It opens a Flatpack modal. YouTube and Vimeo URLs render through `recording_studio_external_embed` 0.6.0. A direct `.mp4` or `.webm` URL uses the browser player. The player is added when the dialog opens and removed when it closes. With no `landing_video_url`, the page matches 1.3.0.

@@ -88,6 +88,43 @@ class LandingTest < ActionDispatch::IntegrationTest
     refute_includes response.body.gsub(%r{<template\b[^>]*>.*?</template>}m, ""), "<iframe"
   end
 
+  test "desktop and mobile videos render two templates and one player is enough" do
+    @configuration.landing_video_url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    @configuration.landing_mobile_video_url = "https://cdn.example.com/tall.mp4"
+
+    get recording_studio_early_access.landing_path
+
+    assert_response :success
+    assert_includes response.body, "Watch video"
+    assert_includes response.body, 'target="desktop"'
+    assert_includes response.body, 'target="mobile"'
+    assert_includes response.body, "youtube-nocookie.com/embed/dQw4w9WgXcQ"
+    assert_includes response.body, 'src="https://cdn.example.com/tall.mp4"'
+    assert_includes response.body, "aspect-[9/16]"
+    assert_includes response.body, "max-width: calc(75svh * 9 / 16)"
+    refute_includes response.body.gsub(%r{<template\b[^>]*>.*?</template>}m, ""), "<iframe"
+    refute_includes response.body.gsub(%r{<template\b[^>]*>.*?</template>}m, ""), "<video"
+
+    @configuration.landing_video_url = nil
+    @configuration.landing_mobile_video_url = -> { "https://cdn.example.com#{main_app.privacy_path}.webm" }
+
+    get recording_studio_early_access.landing_path
+
+    assert_includes response.body, "Watch video"
+    assert_includes response.body, 'target="mobile"'
+    refute_includes response.body, 'target="desktop"'
+    assert_includes response.body, 'src="https://cdn.example.com/privacy.webm"'
+
+    @configuration.landing_video_url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    @configuration.landing_mobile_video_url = "javascript:alert(1)"
+
+    get recording_studio_early_access.landing_path
+
+    assert_includes response.body, 'target="desktop"'
+    refute_includes response.body, 'target="mobile"'
+    refute_includes response.body, "javascript:alert"
+  end
+
   test "an invalid video url leaves the landing page unchanged" do
     @configuration.landing_video_url = "javascript:alert(1)"
 

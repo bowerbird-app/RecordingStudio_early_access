@@ -19,6 +19,9 @@ RecordingStudioEarlyAccess.configure do |config|
   # A YouTube or Vimeo URL uses recording_studio_external_embed.
   # An http, https, or site path ending in .mp4 or .webm uses the browser player.
   # config.landing_video_url = "https://www.youtube.com/watch?v=VIDEO_ID"
+  # config.landing_mobile_video_url = "https://www.youtube.com/shorts/VIDEO_ID"
+  # Leave the mobile URL unset and the desktop video plays on every screen.
+  # A direct .mp4 or .webm on the mobile URL uses a 9:16 frame.
   # config.landing_video_button_text = "Watch video"
   # config.landing_video_title = "A short walkthrough"
 end

@@ -20,7 +20,10 @@ class LandingVideoComponentTest < ViewComponent::TestCase
   end
 
   test "a youtube url keeps the iframe inside a template until the modal opens" do
-    render_inline RecordingStudioEarlyAccess::Landing::Component.new(video_url: YOUTUBE)
+    component = RecordingStudioEarlyAccess::Landing::Component.new(video_url: YOUTUBE)
+    render_inline component
+
+    assert component.player.embed?
 
     assert_includes rendered_content, ">Watch video<"
     assert_includes rendered_content, 'data-fp-style="ghost"'
@@ -34,7 +37,9 @@ class LandingVideoComponentTest < ViewComponent::TestCase
     assert_includes rendered_content, "keydown.esc-&gt;flat-pack--modal#close"
     assert_includes rendered_content, "youtube-nocookie.com/embed/dQw4w9WgXcQ"
     assert_includes rendered_content, "recording-studio-external-embed"
-    assert_includes rendered_content, %(data-#{CONTROLLER}-target="template")
+    assert_includes rendered_content, %(data-#{CONTROLLER}-target="desktop")
+    refute_includes rendered_content, %(data-#{CONTROLLER}-target="mobile")
+    assert_includes rendered_content, "turbo:before-cache@document-&gt;#{CONTROLLER}#teardown"
     assert_includes rendered_content, %(data-#{CONTROLLER}-target="stage")
     assert_includes rendered_content, 'class="sr-only"'
     refute_includes outside_templates(rendered_content), "<iframe"
@@ -99,12 +104,120 @@ class LandingVideoComponentTest < ViewComponent::TestCase
     )
 
     assert_includes rendered_content, 'src="https://cdn.example.com/privacy.mp4"'
+    assert_includes rendered_content, "aspect-[16/9]"
+    refute_includes rendered_content, "aspect-[9/16]"
+  end
+
+  test "distinct videos render a desktop template and a mobile template" do
+    render_inline RecordingStudioEarlyAccess::Landing::Component.new(
+      video_url: YOUTUBE,
+      mobile_video_url: "https://cdn.example.com/tall.mp4"
+    )
+
+    desktop = template_markup("desktop")
+    mobile = template_markup("mobile")
+
+    assert_includes desktop, "youtube-nocookie.com/embed/dQw4w9WgXcQ"
+    refute_includes desktop, "max-width:"
+    refute_includes desktop, "tall.mp4"
+    assert_includes mobile, 'src="https://cdn.example.com/tall.mp4"'
+    assert_includes mobile, "aspect-[9/16]"
+    assert_includes mobile, "mx-auto w-full"
+    assert_includes mobile, "max-width: calc(75svh * 9 / 16)"
+    refute_includes outside_templates(rendered_content), "<iframe"
+    refute_includes outside_templates(rendered_content), "<video"
+  end
+
+  test "the same video url renders one template" do
+    render_inline RecordingStudioEarlyAccess::Landing::Component.new(
+      video_url: "/media/intro.mp4",
+      mobile_video_url: "/media/intro.mp4"
+    )
+
+    assert_equal 1, rendered_content.scan("<template").size
+    assert_includes rendered_content, %(data-#{CONTROLLER}-target="desktop")
+    refute_includes rendered_content, %(data-#{CONTROLLER}-target="mobile")
+    assert_includes rendered_content, "aspect-[16/9]"
+    refute_includes rendered_content, "aspect-[9/16]"
+  end
+
+  test "a mobile video is used on its own and a rejected mobile url is ignored" do
+    render_inline RecordingStudioEarlyAccess::Landing::Component.new(
+      video_url: nil,
+      mobile_video_url: "/media/tall.webm"
+    )
+
+    assert_includes rendered_content, ">Watch video<"
+    assert_includes template_markup("mobile"), 'src="/media/tall.webm"'
+    assert_includes template_markup("mobile"), "aspect-[9/16]"
+    refute_includes rendered_content, %(data-#{CONTROLLER}-target="desktop")
+
+    render_inline RecordingStudioEarlyAccess::Landing::Component.new(
+      video_url: YOUTUBE,
+      mobile_video_url: "javascript:alert(1)"
+    )
+
+    assert_includes rendered_content, %(data-#{CONTROLLER}-target="desktop")
+    refute_includes rendered_content, %(data-#{CONTROLLER}-target="mobile")
+    refute_includes rendered_content, "aspect-[9/16]"
+  end
+
+  test "a mobile video keyword replaces the configured url and a proc runs in the view" do
+    RecordingStudioEarlyAccess.configuration.landing_video_url = "/media/from-config.mp4"
+    RecordingStudioEarlyAccess.configuration.landing_mobile_video_url = "/media/mobile-config.mp4"
+    render_inline RecordingStudioEarlyAccess::Landing::Component.new(
+      video_url: nil,
+      mobile_video_url: -> { "https://cdn.example.com#{privacy_path}.webm" }
+    )
+
+    refute_includes rendered_content, "from-config.mp4"
+    refute_includes rendered_content, "mobile-config.mp4"
+    assert_includes rendered_content, ">Watch video<"
+    assert_includes template_markup("mobile"), 'src="https://cdn.example.com/privacy.webm"'
+    assert_includes template_markup("mobile"), "aspect-[9/16]"
+  ensure
+    RecordingStudioEarlyAccess.configuration.landing_video_url = nil
+    RecordingStudioEarlyAccess.configuration.landing_mobile_video_url = nil
+  end
+
+  test "a portrait embed is capped to its own ratio" do
+    with_vimeo_dimensions(1080, 1350) do
+      render_inline RecordingStudioEarlyAccess::Landing::Component.new(
+        video_url: "https://vimeo.com/987654321"
+      )
+    end
+
+    desktop = template_markup("desktop")
+    assert_includes desktop, "player.vimeo.com/video/987654321"
+    assert_includes desktop, "aspect-ratio:4 / 5"
+    assert_includes desktop, "max-width: calc(75svh * 4 / 5)"
+    assert_includes desktop, "mx-auto w-full"
+    refute_includes rendered_content, %(data-#{CONTROLLER}-target="mobile")
   end
 
   private
 
   def outside_templates(html)
     html.gsub(%r{<template\b[^>]*>.*?</template>}m, "")
+  end
+
+  def template_markup(target)
+    rendered_content[/ <template\b[^>]*target="#{target}"[^>]*>(.*?)<\/template>/m, 1].to_s
+  end
+
+  def with_vimeo_dimensions(width, height)
+    configuration = RecordingStudio::ExternalEmbed.configuration
+    previous = configuration.http
+    body = {
+      "type" => "video",
+      "title" => "Portrait",
+      "width" => width,
+      "height" => height
+    }.to_json
+    configuration.http = ->(*) { [ 200, body ] }
+    yield
+  ensure
+    configuration.http = previous
   end
 
   def with_quiet_oembed
