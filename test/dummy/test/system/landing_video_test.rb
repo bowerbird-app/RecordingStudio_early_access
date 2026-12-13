@@ -32,11 +32,13 @@ class LandingVideoTest < ApplicationSystemTestCase
 
     set_viewport(1280, 800)
     assert_column_flush
+    assert_button_above_headline
     save_shot("landing-video-desktop")
     assert_button_readable
 
     set_viewport(390, 844)
     assert_column_flush
+    assert_button_above_headline
     save_shot("landing-video-mobile")
 
     set_viewport(1280, 800)
@@ -121,6 +123,21 @@ class LandingVideoTest < ApplicationSystemTestCase
       state
     end
     assert_operator loaded["width"], :>, 0
+  end
+
+  def assert_button_above_headline
+    gap = page.evaluate_script(<<~JS)
+      (() => {
+        const button = [...document.querySelectorAll("button")].find((node) => node.textContent.includes("Watch video"))
+        const title = document.querySelector("h1")
+        const buttonBox = button.getBoundingClientRect()
+        const titleBox = title.getBoundingClientRect()
+        return { above: buttonBox.bottom <= titleBox.top, space: titleBox.top - buttonBox.bottom }
+      })()
+    JS
+    assert gap["above"]
+    assert_operator gap["space"], :>=, 12
+    assert_operator gap["space"], :<=, 32
   end
 
   def assert_button_readable

@@ -2,7 +2,7 @@
 
 ## 1.4.0
 
-The landing page can include a play button. It opens a Flatpack modal. YouTube and Vimeo URLs render through `recording_studio_external_embed` 0.6.0. A direct `.mp4` or `.webm` URL uses the browser player. The player is added when the dialog opens and removed when it closes. With no `landing_video_url`, the page matches 1.3.0.
+The landing page can include a play button above the headline. It opens a Flatpack modal. YouTube and Vimeo URLs render through `recording_studio_external_embed` 0.6.0. A direct `.mp4` or `.webm` URL uses the browser player. The player is added when the dialog opens and removed when it closes. With no `landing_video_url`, the page matches 1.3.0.
 
 ### Upgrade
 

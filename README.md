@@ -142,7 +142,7 @@ end
 
 The bundled image is `recording_studio_early_access/hero.jpg`. Leave `landing_background_image` unset to use it. A string is an asset path or a URL passed to `recording_studio_background_image`. A proc runs in the view. `nil` leaves the page on the normal surface. Privacy and terms URLs default to `nil`. A site name and logo belong on the host layout, not on this page.
 
-Leave `landing_video_url` unset and the page has no play button. Set it to a YouTube or Vimeo URL and the button opens a Flatpack modal. The player is mounted when the dialog opens and removed when it closes. A direct `http`, `https`, or site path ending in `.mp4` or `.webm` uses the browser's player instead. Any other value is ignored. `landing_video_button_text` defaults to "Watch video". `landing_video_title` is the dialog heading. Leave the title unset and the heading is available to assistive tech without a second line on screen. A string is stored. A proc runs in the view, including a proc passed as a `Landing::Component` keyword.
+Leave `landing_video_url` unset and the page has no play button. Set it to a YouTube or Vimeo URL and the button sits above the headline and opens a Flatpack modal. The player is mounted when the dialog opens and removed when it closes. A direct `http`, `https`, or site path ending in `.mp4` or `.webm` uses the browser's player instead. Any other value is ignored. `landing_video_button_text` defaults to "Watch video". `landing_video_title` is the dialog heading. Leave the title unset and the heading is available to assistive tech without a second line on screen. A string is stored. A proc runs in the view, including a proc passed as a `Landing::Component` keyword.
 
 You can change the page in three ways.
 
