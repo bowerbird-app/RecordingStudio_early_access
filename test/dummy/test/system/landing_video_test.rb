@@ -145,11 +145,23 @@ class LandingVideoTest < ApplicationSystemTestCase
       (() => {
         const button = [...document.querySelectorAll("button")].find((node) => node.textContent.includes("Watch video"))
         const style = getComputedStyle(button)
-        return { text: style.color, fill: style.backgroundColor }
+        const icon = button.querySelector("svg")
+        const fill = style.backgroundColor
+        return {
+          style: button.getAttribute("data-fp-style"),
+          text: style.color,
+          fill: fill,
+          transparent: fill === "transparent" || /,\\s*0\\s*\\)$/.test(fill) || /\\/\\s*0(?:\\.0+)?\\s*\\)/.test(fill),
+          icon: icon ? getComputedStyle(icon).color : "",
+          title: getComputedStyle(document.querySelector("h1")).color
+        }
       })()
     JS
-    assert_operator luminance(colors["text"]), :<, 0.45
-    assert_operator luminance(colors["fill"]), :>, 0.7
+    assert_equal "ghost", colors["style"]
+    assert colors["transparent"], colors["fill"]
+    assert_operator luminance(colors["text"]), :>, 0.85, colors["text"]
+    assert_in_delta luminance(colors["text"]), luminance(colors["title"]), 0.05
+    assert_in_delta luminance(colors["icon"]), luminance(colors["text"]), 0.05
   end
 
   def assert_modal_settled
@@ -223,7 +235,16 @@ class LandingVideoTest < ApplicationSystemTestCase
   end
 
   def luminance(color)
-    channels = color.to_s.scan(/\d+/).first(3).map(&:to_f)
-    channels.sum / (channels.length * 255.0)
+    text = color.to_s
+    if (match = text.match(/oklch\(\s*([\d.]+)(%?)/))
+      value = match[1].to_f
+      return match[2] == "%" ? value / 100.0 : value
+    end
+
+    channels = text.scan(/[\d.]+/).first(3).map(&:to_f)
+    return 0 if channels.empty?
+
+    scale = channels.max > 1 ? 255.0 : 1.0
+    channels.sum / (channels.length * scale)
   end
 end

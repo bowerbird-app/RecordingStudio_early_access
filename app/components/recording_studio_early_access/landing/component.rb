@@ -60,7 +60,7 @@ module RecordingStudioEarlyAccess
       def play_button
         FlatPack::Button::Component.new(
           text: video_button_text,
-          style: :secondary,
+          style: :ghost,
           type: "button",
           round: true,
           icon: "play",

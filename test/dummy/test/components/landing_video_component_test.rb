@@ -23,6 +23,7 @@ class LandingVideoComponentTest < ViewComponent::TestCase
     render_inline RecordingStudioEarlyAccess::Landing::Component.new(video_url: YOUTUBE)
 
     assert_includes rendered_content, ">Watch video<"
+    assert_includes rendered_content, 'data-fp-style="ghost"'
     assert_operator rendered_content.index(">Watch video<"), :<, rendered_content.index(">Get early access<")
     assert_includes rendered_content, %(data-modal-id="#{MODAL}")
     assert_includes rendered_content, "max-w-4xl"
