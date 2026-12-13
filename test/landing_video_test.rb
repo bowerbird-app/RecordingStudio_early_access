@@ -71,6 +71,54 @@ class LandingVideoTest < Minitest::Test
     end
   end
 
+  def test_frames_use_the_desktop_url_the_mobile_url_or_both
+    wide = "https://cdn.example.com/wide.mp4"
+    tall = "https://cdn.example.com/tall.webm"
+    frames = RecordingStudioEarlyAccess::LandingVideo.frames(wide, tall)
+
+    assert_equal %i[desktop mobile], frames.map(&:role)
+    assert_equal Rational(16, 9), frames[0].ratio
+    assert_equal Rational(9, 16), frames[1].ratio
+    assert frames[0].shell?
+    assert_equal "relative w-full aspect-[16/9]", frames[0].shell_class
+    assert frames[1].portrait?
+    assert frames[1].file?
+    assert frames[1].shell?
+    assert_equal "relative mx-auto w-full aspect-[9/16]", frames[1].shell_class
+    assert_equal "max-width: calc(75svh * 9 / 16)", frames[1].cap_style
+
+    wide_only = RecordingStudioEarlyAccess::LandingVideo.frames(wide, "javascript:alert(1)")
+    assert_equal %i[desktop], wide_only.map(&:role)
+    refute wide_only[0].portrait?
+
+    tall_only = RecordingStudioEarlyAccess::LandingVideo.frames(nil, tall)
+    assert_equal %i[mobile], tall_only.map(&:role)
+    assert tall_only[0].portrait?
+
+    same = RecordingStudioEarlyAccess::LandingVideo.frames(wide, "  #{wide}  ")
+    assert_equal %i[desktop], same.map(&:role)
+    refute same[0].portrait?
+
+    assert_empty RecordingStudioEarlyAccess::LandingVideo.frames("", "not a url")
+  end
+
+  def test_a_portrait_embed_keeps_the_provider_ratio
+    frames = RecordingStudioEarlyAccess::LandingVideo.frames(
+      YOUTUBE,
+      "https://www.youtube.com/shorts/dQw4w9WgXcQ"
+    )
+
+    assert_equal Rational(16, 9), frames[0].ratio
+    refute frames[0].portrait?
+    assert_equal Rational(9, 16), frames[1].ratio
+    assert frames[1].portrait?
+    refute frames[1].file?
+    assert frames[1].shell?
+    assert_equal "mx-auto w-full", frames[1].shell_class
+    assert_equal "max-width: calc(75svh * 9 / 16)", frames[1].cap_style
+    refute frames[0].shell?
+  end
+
   def test_a_resolver_error_does_not_raise
     embed_class = RecordingStudio::ExternalEmbed
     embed_class.stub(:resolve, ->(*) { raise embed_class::Conflict, "catalog is frozen" }) do

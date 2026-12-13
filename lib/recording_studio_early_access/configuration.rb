@@ -14,6 +14,7 @@ module RecordingStudioEarlyAccess
       landing_terms_url: nil,
       landing_terms_label: "Terms & Conditions",
       landing_video_url: nil,
+      landing_mobile_video_url: nil,
       landing_video_button_text: "Watch video",
       landing_video_title: nil
     }.freeze

@@ -7,4 +7,6 @@ RecordingStudioEarlyAccess.configure do |config|
   config.landing_button_text = "Get early access"
   config.landing_privacy_url = -> { main_app.privacy_path }
   config.landing_terms_url = -> { main_app.terms_path }
+  # config.landing_video_url = "https://www.youtube.com/watch?v=VIDEO_ID"
+  # config.landing_mobile_video_url = "https://www.youtube.com/shorts/VIDEO_ID"
 end

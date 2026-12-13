@@ -40,22 +40,28 @@
       <% end %>
     <% end %>
     <% modal.body do %>
-      <template data-<%= VIDEO_CONTROLLER %>-target="template">
-        <% if player.embed? %>
-          <%= helpers.recording_studio_external_embed(player.embed) %>
-        <% else %>
-          <div class="relative w-full aspect-[16/9]">
-            <%= tag.video(
-              src: player.url,
-              controls: true,
-              playsinline: true,
-              preload: "none",
-              class: "absolute inset-0 h-full w-full",
-              aria: { label: accessible_video_title }
-            ) %>
-          </div>
-        <% end %>
-      </template>
+      <% video_frames.each do |frame| %>
+        <template data-<%= VIDEO_CONTROLLER %>-target="<%= frame.role %>">
+          <% if frame.shell? %>
+            <div class="<%= frame.shell_class %>"<% if frame.portrait? %> style="<%= frame.cap_style %>"<% end %>>
+              <% if frame.embed? %>
+                <%= helpers.recording_studio_external_embed(frame.player.embed) %>
+              <% else %>
+                <%= tag.video(
+                  src: frame.player.url,
+                  controls: true,
+                  playsinline: true,
+                  preload: "none",
+                  class: "absolute inset-0 h-full w-full",
+                  aria: { label: accessible_video_title }
+                ) %>
+              <% end %>
+            </div>
+          <% else %>
+            <%= helpers.recording_studio_external_embed(frame.player.embed) %>
+          <% end %>
+        </template>
+      <% end %>
       <div data-<%= VIDEO_CONTROLLER %>-target="stage"></div>
     <% end %>
   <% end %>

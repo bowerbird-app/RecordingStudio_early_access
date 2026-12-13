@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioEarlyAccessTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "1.4.0", ::RecordingStudioEarlyAccess::VERSION
+    assert_equal "1.5.0", ::RecordingStudioEarlyAccess::VERSION
   end
 
   def test_engine_exists
@@ -230,6 +230,8 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     assert_includes readme, "recording_studio_external_embed"
     assert_includes readme, "v0.6.0"
     assert_includes readme, "landing_video_url"
+    assert_includes readme, "landing_mobile_video_url"
+    assert_includes readme, "v1.5.0"
     assert_includes readme, "--form-control-round-radius"
     assert_includes readme, "v2.19.1"
     assert_includes readme, "v0.8.2"

@@ -9,7 +9,7 @@ People submit an email from a form you embed on a public page. The gem stores on
 Add the gem and the Recording Studio Admin stack to the host `Gemfile`. These gems are not on RubyGems:
 
 ```ruby
-gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.4.0"
+gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.5.0"
 gem "recording_studio_admin", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.1"
 gem "recording_studio_logs", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"
 gem "recording_studio_external_embed", github: "bowerbird-app/RecordingStudio_external_embed", tag: "v0.6.0"
@@ -135,6 +135,7 @@ RecordingStudioEarlyAccess.configure do |config|
   config.landing_privacy_url = -> { main_app.privacy_path }
   config.landing_terms_url = -> { main_app.terms_path }
   config.landing_video_url = "https://www.youtube.com/watch?v=VIDEO_ID"
+  config.landing_mobile_video_url = "https://www.youtube.com/shorts/VIDEO_ID"
   config.landing_video_button_text = "Watch video"
   config.landing_video_title = "A short walkthrough"
 end
@@ -142,7 +143,7 @@ end
 
 The bundled image is `recording_studio_early_access/hero.jpg`. Leave `landing_background_image` unset to use it. A string is an asset path or a URL passed to `recording_studio_background_image`. A proc runs in the view. `nil` leaves the page on the normal surface. Privacy and terms URLs default to `nil`. A site name and logo belong on the host layout, not on this page.
 
-Leave `landing_video_url` unset and the page has no play button. Set it to a YouTube or Vimeo URL and the button sits above the headline and opens a Flatpack modal. The player is mounted when the dialog opens and removed when it closes. A direct `http`, `https`, or site path ending in `.mp4` or `.webm` uses the browser's player instead. Any other value is ignored. `landing_video_button_text` defaults to "Watch video". `landing_video_title` is the dialog heading. Leave the title unset and the heading is available to assistive tech without a second line on screen. A string is stored. A proc runs in the view, including a proc passed as a `Landing::Component` keyword.
+Leave both video settings unset and the page has no play button. `landing_video_url` is the wide-screen player. `landing_mobile_video_url` is the player for a screen up to 767px wide. Set only one and that player is used on every screen. Set both and the dialog mounts the player that matches the screen. One player is mounted when the dialog opens, and it is removed when the dialog closes. A YouTube or Vimeo URL is rendered by `recording_studio_external_embed`. YouTube Shorts and a portrait Vimeo video keep the ratio reported for that video. A direct `http`, `https`, or site path ending in `.mp4` or `.webm` uses the browser player. That file is 16:9 for `landing_video_url` and 9:16 for `landing_mobile_video_url`. Any other value is ignored. A portrait player is width-capped so the whole frame fits in the dialog. `landing_video_button_text` defaults to "Watch video". `landing_video_title` is the dialog heading. Leave the title unset and the heading is available to assistive tech without a second line on screen. A string is stored. A proc runs in the view, including a proc passed as a `Landing::Component` keyword (`video_url:` or `mobile_video_url:`).
 
 You can change the page in three ways.
 
@@ -222,6 +223,19 @@ Tested with:
 The gemspec allows Admin 2.x (`>= 2.15.0`, `< 3.0`). This app is tested with 2.25.1. That release accepts Flatpack 0.3.6.
 
 ## Upgrade
+
+### 1.5.0
+
+A phone can play a different video from the wide screen. Hosts that leave `landing_mobile_video_url` unset see the same page as 1.4.0.
+
+From 1.4.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.5.0`.
+2. Rebuild Tailwind with `bin/rails tailwindcss:build` so `aspect-[9/16]` is generated.
+3. Set `landing_mobile_video_url` when a screen up to 767px wide should play another video. A string is stored. A proc runs in the view. The same is true for `mobile_video_url:` on `Landing::Component`.
+4. Leave `landing_mobile_video_url` unset to keep the 1.4.0 player on every screen.
+
+No other gem changes. `Signup::Component` arguments are unchanged.
 
 ### 1.4.0
 

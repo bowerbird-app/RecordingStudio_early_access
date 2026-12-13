@@ -19,6 +19,64 @@ module RecordingStudioEarlyAccess
       def embed?
         !embed.nil?
       end
+
+      def same_source?(other)
+        return false unless other.is_a?(Player)
+        return url == other.url if url || other.url
+
+        embed == other.embed
+      end
+    end
+
+    class Frame
+      LANDSCAPE = Rational(16, 9)
+      PORTRAIT = Rational(9, 16)
+
+      def self.for(player, role, dedicated_file: false)
+        ratio = player.embed? ? player.embed.aspect_ratio : file_ratio(dedicated_file)
+        new(player, role, ratio)
+      end
+
+      def self.file_ratio(dedicated_file)
+        dedicated_file ? PORTRAIT : LANDSCAPE
+      end
+      private_class_method :file_ratio
+
+      def initialize(player, role, ratio)
+        @player = player
+        @role = role
+        @ratio = ratio
+        freeze
+      end
+
+      attr_reader :player, :role, :ratio
+
+      def embed?
+        player.embed?
+      end
+
+      def file?
+        !embed?
+      end
+
+      def portrait?
+        ratio < 1
+      end
+
+      def shell?
+        file? || portrait?
+      end
+
+      def shell_class
+        return "relative mx-auto w-full aspect-[9/16]" if file? && portrait?
+        return "relative w-full aspect-[16/9]" if file?
+
+        "mx-auto w-full"
+      end
+
+      def cap_style
+        "max-width: calc(75svh * #{ratio.numerator} / #{ratio.denominator})"
+      end
     end
 
     def self.resolve(url)
@@ -33,6 +91,35 @@ module RecordingStudioEarlyAccess
     rescue StandardError
       nil
     end
+
+    def self.frames(desktop_url, mobile_url)
+      desktop = resolve(desktop_url)
+      mobile = resolve(mobile_url)
+      return [] if desktop.nil? && mobile.nil?
+      return distinct_frames(desktop, mobile) if distinct?(desktop, mobile)
+
+      shared_frame(desktop, mobile)
+    end
+
+    def self.distinct?(desktop, mobile)
+      desktop && mobile && !desktop.same_source?(mobile)
+    end
+    private_class_method :distinct?
+
+    def self.distinct_frames(desktop, mobile)
+      [
+        Frame.for(desktop, :desktop),
+        Frame.for(mobile, :mobile, dedicated_file: !mobile.embed?)
+      ]
+    end
+    private_class_method :distinct_frames
+
+    def self.shared_frame(desktop, mobile)
+      player = desktop || mobile
+      role = desktop ? :desktop : :mobile
+      [Frame.for(player, role, dedicated_file: desktop.nil? && !player.embed?)]
+    end
+    private_class_method :shared_frame
 
     def self.stripped(url)
       return unless url.is_a?(String)

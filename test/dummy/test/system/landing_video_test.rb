@@ -5,20 +5,24 @@ require "base64"
 
 class LandingVideoTest < ApplicationSystemTestCase
   YOUTUBE = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+  PORTRAIT = "/media/portrait.mp4"
   MODAL = RecordingStudioEarlyAccess::Landing::Component::VIDEO_MODAL_ID
 
   setup do
     @configuration = RecordingStudioEarlyAccess.configuration
     @previous_url = @configuration.landing_video_url
+    @previous_mobile = @configuration.landing_mobile_video_url
     @previous_title = @configuration.landing_video_title
     @previous_button = @configuration.landing_video_button_text
     @configuration.landing_video_url = YOUTUBE
+    @configuration.landing_mobile_video_url = nil
     @configuration.landing_video_title = "A short walkthrough"
     @configuration.landing_video_button_text = "Watch video"
   end
 
   teardown do
     @configuration.landing_video_url = @previous_url
+    @configuration.landing_mobile_video_url = @previous_mobile
     @configuration.landing_video_title = @previous_title
     @configuration.landing_video_button_text = @previous_button
   end
@@ -92,6 +96,7 @@ class LandingVideoTest < ApplicationSystemTestCase
 
   test "without a video url the landing page has no play button" do
     @configuration.landing_video_url = nil
+    @configuration.landing_mobile_video_url = nil
 
     visit recording_studio_early_access.landing_path
 
@@ -99,10 +104,140 @@ class LandingVideoTest < ApplicationSystemTestCase
     assert_no_selector "##{MODAL}", visible: :all
   end
 
+  test "a phone mounts the portrait player and a desktop mounts the landscape player" do
+    @configuration.landing_mobile_video_url = PORTRAIT
+
+    visit recording_studio_early_access.landing_path
+    assert_equal 2, page.evaluate_script("document.querySelectorAll('##{MODAL} template').length")
+    assert_equal 0, mounted_players
+
+    set_viewport(1280, 800)
+    click_on "Watch video"
+    assert_selector "##{MODAL} [role='dialog']", visible: true
+    assert_modal_settled
+    shape = player_box
+    assert_equal 1, shape["iframes"]
+    assert_equal 0, shape["videos"]
+    assert_operator shape["ratio"], :>, 1
+    assert_player_inside(shape)
+    save_shot("desktop-landscape-video-modal")
+
+    find("##{MODAL} [aria-label='Close']").click
+    assert_equal 0, mounted_players
+
+    set_viewport(390, 844)
+    click_on "Watch video"
+    assert_modal_settled
+    shape = player_box
+    assert_equal 0, shape["iframes"]
+    assert_equal 1, shape["videos"]
+    assert_equal PORTRAIT, shape["src"]
+    assert_operator shape["ratio"], :<, 0.7
+    assert_player_inside(shape)
+    save_shot("mobile-portrait-video-modal")
+
+    page.execute_script("document.dispatchEvent(new Event('turbo:before-cache', { bubbles: true }))")
+    assert_equal 0, mounted_players
+
+    click_on "Watch video"
+    assert_equal 1, mounted_players
+    find("##{MODAL} [role='dialog']").send_keys(:escape)
+    assert_equal 0, mounted_players
+  end
+
+  test "767px uses the mobile template and 768px uses the desktop template" do
+    @configuration.landing_mobile_video_url = PORTRAIT
+
+    visit recording_studio_early_access.landing_path
+
+    set_viewport(767, 900)
+    click_on "Watch video"
+    assert_equal PORTRAIT, player_box["src"]
+    assert_equal 1, mounted_players
+    find("##{MODAL} [aria-label='Close']").click
+    assert_equal 0, mounted_players
+
+    set_viewport(768, 900)
+    click_on "Watch video"
+    assert_includes player_box["src"], "youtube-nocookie.com/embed/dQw4w9WgXcQ"
+    assert_equal 1, player_box["iframes"]
+    assert_equal 0, player_box["videos"]
+  end
+
+  test "a single configured video plays on the other screen size" do
+    @configuration.landing_video_url = nil
+    @configuration.landing_mobile_video_url = PORTRAIT
+
+    visit recording_studio_early_access.landing_path
+    set_viewport(1280, 800)
+    click_on "Watch video"
+    shape = player_box
+    assert_equal PORTRAIT, shape["src"]
+    assert_operator shape["ratio"], :<, 0.7
+    assert_player_inside(shape)
+    assert_equal 1, mounted_players
+
+    @configuration.landing_video_url = "/media/intro.mp4"
+    @configuration.landing_mobile_video_url = nil
+    visit recording_studio_early_access.landing_path
+    set_viewport(390, 844)
+    click_on "Watch video"
+    shape = player_box
+    assert_equal "/media/intro.mp4", shape["src"]
+    assert_operator shape["ratio"], :>, 1
+    assert_equal 1, mounted_players
+  end
+
   private
 
   def mounted_frames
     page.evaluate_script("document.querySelectorAll('iframe').length")
+  end
+
+  def mounted_players
+    page.evaluate_script("document.querySelectorAll('iframe, video').length")
+  end
+
+  def player_box
+    page.evaluate_script(<<~JS)
+      (() => {
+        const dialog = document.querySelector("##{MODAL} [role='dialog']")
+        const player = dialog ? dialog.querySelector("iframe, video") : null
+        const playerBox = player ? player.getBoundingClientRect() : { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }
+        const dialogBox = dialog ? dialog.getBoundingClientRect() : { top: 0, bottom: 0, left: 0, right: 0 }
+        return {
+          iframes: document.querySelectorAll("iframe").length,
+          videos: document.querySelectorAll("video").length,
+          src: player ? (player.getAttribute("src") || player.src || "") : "",
+          ratio: playerBox.height > 0 ? playerBox.width / playerBox.height : 0,
+          playerTop: playerBox.top,
+          playerBottom: playerBox.bottom,
+          playerLeft: playerBox.left,
+          playerRight: playerBox.right,
+          playerHeight: playerBox.height,
+          dialogTop: dialogBox.top,
+          dialogBottom: dialogBox.bottom,
+          dialogLeft: dialogBox.left,
+          dialogRight: dialogBox.right,
+          height: window.innerHeight,
+          width: window.innerWidth
+        }
+      })()
+    JS
+  end
+
+  def assert_player_inside(box)
+    assert_operator box["playerHeight"], :>, 120, box.inspect
+    assert_operator box["playerTop"], :>=, -1
+    assert_operator box["playerLeft"], :>=, -1
+    assert_operator box["playerBottom"], :<=, box["height"] + 1
+    assert_operator box["playerRight"], :<=, box["width"] + 1
+    assert_operator box["dialogTop"], :>=, -1
+    assert_operator box["dialogLeft"], :>=, -1
+    assert_operator box["dialogBottom"], :<=, box["height"] + 1
+    assert_operator box["dialogRight"], :<=, box["width"] + 1
+    assert_operator box["playerTop"], :>=, box["dialogTop"] - 1
+    assert_operator box["playerBottom"], :<=, box["dialogBottom"] + 1
   end
 
   def mounted_src
