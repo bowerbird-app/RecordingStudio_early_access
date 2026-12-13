@@ -41,6 +41,15 @@ GIT
       recording_studio (>= 7.0, < 8.0)
 
 GIT
+  remote: https://github.com/bowerbird-app/RecordingStudio_external_embed.git
+  revision: 8e0d54260691ecf93c8db5dbf8c0f46128810cd3
+  tag: v0.6.0
+  specs:
+    recording_studio_external_embed (0.6.0)
+      rails (~> 8.1.0)
+      recording_studio (>= 7.0, < 8.0)
+
+GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_logs.git
   revision: d48c413d8c1ad1acf0a9083c32d10d62c0ea8d8c
   tag: v0.8.2
@@ -72,10 +81,10 @@ GIT
 
 GIT
   remote: https://github.com/bowerbird-app/flatpack.git
-  revision: 44f6ab67346efbd31344c0c70372cfccb59f1582
-  tag: v0.3.5
+  revision: bdf892bac7d3d026035b1cce2db13fceadc26d68
+  tag: v0.3.6
   specs:
-    flat_pack (0.3.5)
+    flat_pack (0.3.6)
       pagy (~> 9.0)
       rails (>= 7.1, < 9)
       tailwind_merge (>= 1.5.2, < 2)
@@ -84,12 +93,13 @@ GIT
 PATH
   remote: .
   specs:
-    recording_studio_early_access (1.3.0)
+    recording_studio_early_access (1.4.0)
       csv
-      flat_pack (>= 0.3.5)
+      flat_pack (>= 0.3.6)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
       recording_studio_admin (>= 2.15.0, < 3.0)
+      recording_studio_external_embed (>= 0.6.0, < 1.0)
 
 GEM
   remote: https://rubygems.org/
@@ -390,6 +400,7 @@ DEPENDENCIES
   recording_studio_admin!
   recording_studio_cache!
   recording_studio_early_access!
+  recording_studio_external_embed!
   recording_studio_logs!
   recording_studio_metrics!
   recording_studio_trashable!
@@ -426,7 +437,7 @@ CHECKSUMS
   drb (2.3.0) sha256=f9565086a6f73af41499c3ccc051dc5211a8e085816eaae61802105cb42e6118
   erb (6.1.0) sha256=23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b
   erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9
-  flat_pack (0.3.5)
+  flat_pack (0.3.6)
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
   io-console (0.9.6) sha256=1df4aee1622ab6666cd0a5ae5ad9ccc77bddd32d6c3a325fa452011ef1e4b9c1
@@ -479,7 +490,8 @@ CHECKSUMS
   recording_studio_accessible (0.44.1)
   recording_studio_admin (2.25.1)
   recording_studio_cache (0.7.0)
-  recording_studio_early_access (1.3.0)
+  recording_studio_early_access (1.4.0)
+  recording_studio_external_embed (0.6.0)
   recording_studio_logs (0.8.2)
   recording_studio_metrics (0.9.0)
   recording_studio_trashable (0.17.0)

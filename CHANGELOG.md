@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.0
+
+The landing page can include a play button above the headline. It opens a Flatpack modal. YouTube and Vimeo URLs render through `recording_studio_external_embed` 0.6.0. A direct `.mp4` or `.webm` URL uses the browser player. The player is added when the dialog opens and removed when it closes. With no `landing_video_url`, the page matches 1.3.0.
+
+### Upgrade
+
+From 1.3.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.4.0`.
+2. Point `flat_pack` at GitHub tag `v0.3.6`. The gemspec requires `flat_pack >= 0.3.6`.
+3. Add `recording_studio_external_embed` at GitHub tag `v0.6.0` (`>= 0.6.0`, `< 1.0`). Do not mount that engine for this feature.
+4. Rebuild Tailwind with `bin/rails tailwindcss:build`.
+5. Set `landing_video_url`, and optionally `landing_video_button_text` and `landing_video_title`. A string is stored. A proc runs in the view. The same is true for a proc passed as a `Landing::Component` keyword.
+6. If you set `frame-src` in a content security policy, allow `https://www.youtube-nocookie.com` and `https://player.vimeo.com`.
+
 ## 1.3.0
 
 A valid email opens a dialog. The form stays on the page with the address cleared. The dialog title defaults to "You're on the list". The message is "We'll send you updates and let you know when early access becomes available." The landing page uses the bundled hero. The landing column cancels the layout's top and bottom padding by the same amount. `recording_studio_admin` is allowed from 2.15.0 up to, but not including, 3.0.

@@ -15,4 +15,10 @@ RecordingStudioEarlyAccess.configure do |config|
   # A Proc runs in the view. Host routes from the engine view use main_app.
   # config.landing_privacy_url = -> { main_app.privacy_path }
   # config.landing_terms_url = -> { main_app.terms_path }
+  # Leave the video URL unset and the page has no play button.
+  # A YouTube or Vimeo URL uses recording_studio_external_embed.
+  # An http, https, or site path ending in .mp4 or .webm uses the browser player.
+  # config.landing_video_url = "https://www.youtube.com/watch?v=VIDEO_ID"
+  # config.landing_video_button_text = "Watch video"
+  # config.landing_video_title = "A short walkthrough"
 end

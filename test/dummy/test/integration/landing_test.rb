@@ -47,6 +47,9 @@ class LandingTest < ActionDispatch::IntegrationTest
     assert_select ".fp-on-backdrop input[name=email]", count: 0
     assert_select "input[name=email]"
     assert_includes response.body, "recording_studio_early_access/success_controller"
+    assert_includes response.body, "recording_studio_early_access/landing_video_controller"
+    refute_includes response.body, "recording-studio-early-access--landing-video"
+    refute_includes response.body, "Watch video"
     refute_includes response.body, "data-early-access-brand"
   end
 
@@ -69,15 +72,44 @@ class LandingTest < ActionDispatch::IntegrationTest
     assert_operator response.body.bytesize, :>, 0
   end
 
+  test "a configured video url renders the play button and keeps the player in a template" do
+    @configuration.landing_video_url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    @configuration.landing_video_title = "A short walkthrough"
+
+    get recording_studio_early_access.landing_path
+
+    assert_response :success
+    assert_includes response.body, "Watch video"
+    assert_includes response.body, "A short walkthrough"
+    assert_includes response.body, "recording-studio-early-access--landing-video"
+    assert_includes response.body, "flat-pack:modal-opened"
+    assert_includes response.body, "flat-pack:modal-closed"
+    assert_includes response.body, "youtube-nocookie.com/embed/dQw4w9WgXcQ"
+    refute_includes response.body.gsub(%r{<template\b[^>]*>.*?</template>}m, ""), "<iframe"
+  end
+
+  test "an invalid video url leaves the landing page unchanged" do
+    @configuration.landing_video_url = "javascript:alert(1)"
+
+    get recording_studio_early_access.landing_path
+
+    assert_response :success
+    refute_includes response.body, "Watch video"
+    refute_includes response.body, "recording-studio-early-access--landing-video"
+  end
+
   test "a host proc is evaluated in the view" do
     @configuration.landing_subtitle = -> { "Write-up lives at #{main_app.privacy_path}" }
     @configuration.landing_success_title = -> { "Joined via #{main_app.privacy_path}" }
+    @configuration.landing_video_url = -> { "https://cdn.example.com#{main_app.privacy_path}.mp4" }
 
     get RecordingStudioEarlyAccess.landing_path
 
     assert_response :success
     assert_includes response.body, "Write-up lives at /privacy"
     assert_includes response.body, "Joined via /privacy"
+    assert_includes response.body, 'src="https://cdn.example.com/privacy.mp4"'
+    refute_includes response.body.gsub(%r{<template\b[^>]*>.*?</template>}m, ""), "<video"
   end
 
   test "without a background image or legal urls the page stays on the default surface" do
