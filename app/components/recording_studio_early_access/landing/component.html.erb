@@ -15,6 +15,11 @@
     </div>
     <div class="mx-auto mt-8 w-full max-w-lg sm:max-w-xl">
       <%= render signup_component %>
+      <% if player? %>
+        <div class="mt-4 flex justify-center">
+          <%= render play_button %>
+        </div>
+      <% end %>
     </div>
   </div>
   <% if legal_links.any? %>
@@ -29,3 +34,31 @@
     </footer>
   <% end %>
 </div>
+<% if player? %>
+  <%= render FlatPack::Modal::Component.new(**video_modal_options) do |modal| %>
+    <% if video_title.blank? %>
+      <% modal.header do %>
+        <h2 class="sr-only"><%= accessible_video_title %></h2>
+      <% end %>
+    <% end %>
+    <% modal.body do %>
+      <template data-<%= VIDEO_CONTROLLER %>-target="template">
+        <% if player.embed? %>
+          <%= helpers.recording_studio_external_embed(player.embed) %>
+        <% else %>
+          <div class="relative w-full aspect-[16/9]">
+            <%= tag.video(
+              src: player.url,
+              controls: true,
+              playsinline: true,
+              preload: "none",
+              class: "absolute inset-0 h-full w-full",
+              aria: { label: accessible_video_title }
+            ) %>
+          </div>
+        <% end %>
+      </template>
+      <div data-<%= VIDEO_CONTROLLER %>-target="stage"></div>
+    <% end %>
+  <% end %>
+<% end %>

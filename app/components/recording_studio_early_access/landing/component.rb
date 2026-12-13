@@ -3,6 +3,9 @@
 module RecordingStudioEarlyAccess
   module Landing
     class Component < ViewComponent::Base
+      VIDEO_MODAL_ID = "recording_studio_early_access_video"
+      VIDEO_CONTROLLER = "recording-studio-early-access--landing-video"
+
       def initialize(**overrides)
         super()
         @overrides = overrides.symbolize_keys
@@ -32,6 +35,51 @@ module RecordingStudioEarlyAccess
         read(:success_message).presence
       end
 
+      def player
+        return @player if defined?(@player)
+
+        @player = LandingVideo.resolve(read(:video_url))
+      end
+
+      def player?
+        !player.nil?
+      end
+
+      def video_button_text
+        read(:video_button_text).to_s.strip.presence || "Watch video"
+      end
+
+      def video_title
+        read(:video_title).to_s.strip.presence
+      end
+
+      def accessible_video_title
+        video_title || video_button_text
+      end
+
+      def play_button
+        FlatPack::Button::Component.new(
+          text: video_button_text,
+          style: :secondary,
+          type: "button",
+          round: true,
+          icon: "play",
+          data: { modal_id: VIDEO_MODAL_ID }
+        )
+      end
+
+      def video_modal_options
+        options = { id: VIDEO_MODAL_ID, size: :xl, data: video_modal_data }
+        options[:title] = video_title if video_title.present?
+        options
+      end
+
+      def video_modal_data
+        opened = "flat-pack:modal-opened->#{VIDEO_CONTROLLER}#mount"
+        closed = "flat-pack:modal-closed->#{VIDEO_CONTROLLER}#teardown"
+        { controller: VIDEO_CONTROLLER, action: "#{opened} #{closed}" }
+      end
+
       def legal_links
         [
           legal_link(:privacy_url, :privacy_label),
@@ -50,9 +98,15 @@ module RecordingStudioEarlyAccess
       private
 
       def read(name, view = nil)
-        return @overrides[name] if @overrides.key?(name)
+        view ||= helpers
+        if @overrides.key?(name)
+          value = @overrides[name]
+          return value unless value.respond_to?(:call)
 
-        RecordingStudioEarlyAccess.configuration.resolve(:"landing_#{name}", view || helpers)
+          return view.instance_exec(&value)
+        end
+
+        RecordingStudioEarlyAccess.configuration.resolve(:"landing_#{name}", view)
       end
 
       def legal_link(url_name, label_name)

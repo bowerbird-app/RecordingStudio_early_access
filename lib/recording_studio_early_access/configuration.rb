@@ -12,7 +12,10 @@ module RecordingStudioEarlyAccess
       landing_privacy_url: nil,
       landing_privacy_label: "Privacy Statement",
       landing_terms_url: nil,
-      landing_terms_label: "Terms & Conditions"
+      landing_terms_label: "Terms & Conditions",
+      landing_video_url: nil,
+      landing_video_button_text: "Watch video",
+      landing_video_title: nil
     }.freeze
 
     attr_accessor :enabled, *LANDING_DEFAULTS.keys

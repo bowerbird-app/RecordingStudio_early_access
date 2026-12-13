@@ -70,6 +70,9 @@ class ConfigurationTest < Minitest::Test
     assert_equal "Privacy Statement", @configuration.landing_privacy_label
     assert_nil @configuration.landing_terms_url
     assert_equal "Terms & Conditions", @configuration.landing_terms_label
+    assert_nil @configuration.landing_video_url
+    assert_equal "Watch video", @configuration.landing_video_button_text
+    assert_nil @configuration.landing_video_title
   end
 
   def test_merge_updates_landing_copy

@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
 require "recording_studio"
+require "recording_studio_external_embed"
 require "recording_studio_early_access/version"
 require "recording_studio_early_access/engine"
 require "recording_studio_early_access/configuration"
+require "recording_studio_early_access/landing_video"
 
 module RecordingStudioEarlyAccess
   class << self

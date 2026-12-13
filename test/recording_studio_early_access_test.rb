@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioEarlyAccessTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "1.3.0", ::RecordingStudioEarlyAccess::VERSION
+    assert_equal "1.4.0", ::RecordingStudioEarlyAccess::VERSION
   end
 
   def test_engine_exists
@@ -14,7 +14,8 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
   def test_gemspec_pins_recording_studio_7
     gemspec = File.read(File.expand_path("../recording_studio_early_access.gemspec", __dir__))
 
-    assert_includes gemspec, 'spec.add_dependency "flat_pack", ">= 0.3.5"'
+    assert_includes gemspec, 'spec.add_dependency "flat_pack", ">= 0.3.6"'
+    assert_includes gemspec, 'spec.add_dependency "recording_studio_external_embed", ">= 0.6.0", "< 1.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio", ">= 7.0", "< 8.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_admin", ">= 2.15.0", "< 3.0"'
     refute_includes gemspec, '"~> 4.2"'
@@ -49,7 +50,8 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     root = File.read(File.expand_path("../Gemfile", __dir__))
     gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
 
-    assert_includes root, 'github: "bowerbird-app/flatpack", tag: "v0.3.5"'
+    assert_includes root, 'github: "bowerbird-app/flatpack", tag: "v0.3.6"'
+    assert_includes root, 'github: "bowerbird-app/RecordingStudio_external_embed", tag: "v0.6.0"'
     assert_includes root, 'github: "bowerbird-app/RecordingStudio", tag: "v7.0.0"'
     refute_includes root, 'tag: "v4.7.1"'
 
@@ -70,7 +72,8 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"'
     assert_includes root, 'github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.1"'
     assert_includes root, 'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"'
-    assert_includes gemfile, 'github: "bowerbird-app/flatpack", tag: "v0.3.5"'
+    assert_includes gemfile, 'github: "bowerbird-app/flatpack", tag: "v0.3.6"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_external_embed", tag: "v0.6.0"'
     refute_includes gemfile, 'tag: "v0.1.331"'
     refute_includes gemfile, "recording_studio/v3.0.0"
     refute_includes gemfile, "allow_unauthorized_writes"
@@ -222,8 +225,11 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     assert_includes readme, "Signup::Component"
     assert_includes readme, "create_root_recording!"
     assert_includes readme, "v7.0.0"
-    assert_includes readme, "v0.3.5"
-    assert_includes readme, "flat_pack >= 0.3.5"
+    assert_includes readme, "v0.3.6"
+    assert_includes readme, "flat_pack >= 0.3.6"
+    assert_includes readme, "recording_studio_external_embed"
+    assert_includes readme, "v0.6.0"
+    assert_includes readme, "landing_video_url"
     assert_includes readme, "--form-control-round-radius"
     assert_includes readme, "v2.19.1"
     assert_includes readme, "v0.8.2"
