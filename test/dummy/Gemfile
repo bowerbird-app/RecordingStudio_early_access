@@ -41,7 +41,7 @@ gem "jbuilder"
 gem "tailwindcss-rails"
 
 # FlatPack UI component library [https://github.com/bowerbird-app/flatpack]
-gem "flat_pack", github: "bowerbird-app/flatpack", tag: "v0.3.6"
+gem "flat_pack", github: "bowerbird-app/flatpack", tag: "v0.3.7"
 
 # YouTube and Vimeo embeds for the landing video. Not published to RubyGems.
 gem "recording_studio_external_embed", github: "bowerbird-app/RecordingStudio_external_embed", tag: "v0.6.0"

@@ -13,6 +13,16 @@ class EngineTest < Minitest::Test
     RecordingStudioEarlyAccess.instance_variable_set(:@configuration, @original_configuration)
   end
 
+  def test_deprecator_initializer_registers_the_gem_deprecator
+    deprecators = {}
+    app = Object.new
+    app.define_singleton_method(:deprecators) { deprecators }
+
+    find_initializer("recording_studio_early_access.deprecator").block.call(app)
+
+    assert_same RecordingStudioEarlyAccess.deprecator, deprecators[:recording_studio_early_access]
+  end
+
   def test_before_and_after_initialize_initializers_run_hooks
     before_called = false
     after_called = false

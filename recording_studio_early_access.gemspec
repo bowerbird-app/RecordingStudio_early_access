@@ -25,7 +25,7 @@ Gem::Specification.new do |spec|
   end
 
   spec.add_dependency "csv"
-  spec.add_dependency "flat_pack", ">= 0.3.6"
+  spec.add_dependency "flat_pack", ">= 0.3.7"
   spec.add_dependency "rails", "~> 8.1.0"
   spec.add_dependency "recording_studio", ">= 7.0", "< 8.0"
   spec.add_dependency "recording_studio_admin", ">= 2.15.0", "< 3.0"

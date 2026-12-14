@@ -34,11 +34,6 @@
 </div>
 <% if player? %>
   <%= render FlatPack::Modal::Component.new(**video_modal_options) do |modal| %>
-    <% if video_title.blank? %>
-      <% modal.header do %>
-        <h2 class="sr-only"><%= accessible_video_title %></h2>
-      <% end %>
-    <% end %>
     <% modal.body do %>
       <% video_frames.each do |frame| %>
         <template data-<%= VIDEO_CONTROLLER %>-target="<%= frame.role %>">
@@ -53,7 +48,7 @@
                   playsinline: true,
                   preload: "none",
                   class: "absolute inset-0 h-full w-full",
-                  aria: { label: accessible_video_title }
+                  aria: { label: video_button_text }
                 ) %>
               <% end %>
             </div>

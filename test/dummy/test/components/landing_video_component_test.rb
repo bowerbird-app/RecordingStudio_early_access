@@ -41,23 +41,37 @@ class LandingVideoComponentTest < ViewComponent::TestCase
     refute_includes rendered_content, %(data-#{CONTROLLER}-target="mobile")
     assert_includes rendered_content, "turbo:before-cache@document-&gt;#{CONTROLLER}#teardown"
     assert_includes rendered_content, %(data-#{CONTROLLER}-target="stage")
-    assert_includes rendered_content, 'class="sr-only"'
+    assert_includes rendered_content, %(aria-labelledby="#{MODAL}-title")
+    assert_includes rendered_content, %(id="#{MODAL}-title" class="sr-only">Watch video</h2>)
+    refute_includes rendered_content, "p-[var(--modal-padding)]"
+    refute_includes rendered_content, "flat-pack-modal__header"
     refute_includes outside_templates(rendered_content), "<iframe"
     refute_includes rendered_content, "<video"
   end
 
   test "a vimeo url uses the embed helper and does not call the network" do
     with_quiet_oembed do
-      render_inline RecordingStudioEarlyAccess::Landing::Component.new(
-        video_url: VIMEO,
-        video_title: "A short walkthrough"
-      )
+      render_inline RecordingStudioEarlyAccess::Landing::Component.new(video_url: VIMEO)
     end
 
     assert_includes rendered_content, "player.vimeo.com/video/123456789"
-    assert_includes rendered_content, "A short walkthrough"
-    refute_includes rendered_content, 'class="sr-only"'
+    assert_includes rendered_content, %(id="#{MODAL}-title" class="sr-only">Watch video</h2>)
     refute_includes outside_templates(rendered_content), "<iframe"
+  end
+
+  test "a passed video title is ignored and the dialog is named by the button" do
+    assert_deprecated(/play button text/, RecordingStudioEarlyAccess.deprecator) do
+      render_inline RecordingStudioEarlyAccess::Landing::Component.new(
+        video_url: YOUTUBE,
+        video_title: "A short walkthrough",
+        video_button_text: "Play the film"
+      )
+    end
+
+    refute_includes rendered_content, "A short walkthrough"
+    assert_includes rendered_content, ">Play the film<"
+    assert_includes rendered_content, %(id="#{MODAL}-title" class="sr-only">Play the film</h2>)
+    refute_includes rendered_content, "p-[var(--modal-padding)]"
   end
 
   test "a direct mp4 or webm url renders a browser player inside the template" do
