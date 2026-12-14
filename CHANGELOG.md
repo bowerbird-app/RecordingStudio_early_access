@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.7.0
+
+The public form's email field and submit button use Flatpack's large size. The embeddable widget and the landing page share that form.
+
+### Upgrade
+
+From 1.6.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.7.0`.
+2. Point `flat_pack` at GitHub tag `v0.3.8`. The gemspec requires `flat_pack >= 0.3.8`.
+3. Rebuild Tailwind with `bin/rails tailwindcss:build` so `px-[var(--control-padding-x-lg)]` and `py-[var(--control-padding-y-lg)]` are generated. If the host copied `flat_pack/application.css` by hand, copy it again so `.fp-control-size-lg` is present. Do not rerun `flat_pack:install` unless the host copied `variables.css` by hand. Copy `--control-padding-*`, `--control-font-size-*`, and `--control-line-height` if it did.
+
+`Signup::Component` arguments are unchanged. On a wide screen the field and the button still sit on one line. On a narrow screen they still stack, each full width.
+
 ## 1.6.0
 
 The video dialog has no padding. The picture meets the rounded corners. There is no heading. The play button text names the dialog for assistive technology and is not shown.

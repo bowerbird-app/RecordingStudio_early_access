@@ -30,6 +30,13 @@ class LandingComponentTest < ViewComponent::TestCase
     assert_includes rendered_content, "max-w-lg"
     assert_includes rendered_content, "sm:max-w-xl"
     assert_includes rendered_content, 'placeholder="Email address"'
+    html = Nokogiri::HTML.fragment(rendered_content)
+    email = html.at_css('input[name="email"]')
+    button = html.at_css('button[type="submit"]')
+    assert_includes email["class"].to_s, "fp-control-size-lg"
+    assert_includes email["class"].to_s, "px-[var(--control-padding-x-lg)]"
+    assert_includes button["class"].to_s, "fp-control-size-lg"
+    assert_includes button["class"].to_s, "py-[var(--control-padding-y-lg)]"
     assert_includes rendered_content, ">Join<"
     assert_match(/name="success_title"[^>]*value="See you soon"/, rendered_content)
     assert_match(/name="card"[^>]*value="false"/, rendered_content)
