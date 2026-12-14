@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.6.0
+
+The video dialog has no padding. The picture meets the rounded corners. There is no heading. The play button text names the dialog for assistive technology and is not shown.
+
+`landing_video_title=` still accepts a value so an existing initializer does not raise. It does nothing and logs a deprecation warning. The reader is removed. `video_title:` on `Landing::Component` does the same.
+
+### Upgrade
+
+From 1.5.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.6.0`.
+2. Point `flat_pack` at GitHub tag `v0.3.7`. The gemspec requires `flat_pack >= 0.3.7`.
+3. Leave Tailwind as it is. This release does not add utility classes. Rebuild with `bin/rails tailwindcss:build` only when you change early access classes in the host.
+4. Delete `config.landing_video_title` and `video_title:` on `Landing::Component`. The dialog name is `landing_video_button_text`.
+
 ## 1.5.0
 
 The landing page can play a portrait video on a phone. `landing_mobile_video_url` is optional. When it is unset, `landing_video_url` still plays on every screen, matching 1.4.0.

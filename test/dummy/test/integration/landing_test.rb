@@ -74,13 +74,17 @@ class LandingTest < ActionDispatch::IntegrationTest
 
   test "a configured video url renders the play button and keeps the player in a template" do
     @configuration.landing_video_url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-    @configuration.landing_video_title = "A short walkthrough"
+    assert_deprecated(/play button text/, RecordingStudioEarlyAccess.deprecator) do
+      @configuration.landing_video_title = "A short walkthrough"
+    end
 
     get recording_studio_early_access.landing_path
 
     assert_response :success
     assert_includes response.body, "Watch video"
-    assert_includes response.body, "A short walkthrough"
+    refute_includes response.body, "A short walkthrough"
+    assert_includes response.body, 'id="recording_studio_early_access_video-title" class="sr-only">Watch video</h2>'
+    refute_includes response.body, "p-[var(--modal-padding)]"
     assert_includes response.body, "recording-studio-early-access--landing-video"
     assert_includes response.body, "flat-pack:modal-opened"
     assert_includes response.body, "flat-pack:modal-closed"

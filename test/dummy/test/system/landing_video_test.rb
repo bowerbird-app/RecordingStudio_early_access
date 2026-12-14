@@ -12,18 +12,15 @@ class LandingVideoTest < ApplicationSystemTestCase
     @configuration = RecordingStudioEarlyAccess.configuration
     @previous_url = @configuration.landing_video_url
     @previous_mobile = @configuration.landing_mobile_video_url
-    @previous_title = @configuration.landing_video_title
     @previous_button = @configuration.landing_video_button_text
     @configuration.landing_video_url = YOUTUBE
     @configuration.landing_mobile_video_url = nil
-    @configuration.landing_video_title = "A short walkthrough"
     @configuration.landing_video_button_text = "Watch video"
   end
 
   teardown do
     @configuration.landing_video_url = @previous_url
     @configuration.landing_mobile_video_url = @previous_mobile
-    @configuration.landing_video_title = @previous_title
     @configuration.landing_video_button_text = @previous_button
   end
 
@@ -49,7 +46,7 @@ class LandingVideoTest < ApplicationSystemTestCase
     click_on "Watch video"
 
     assert_selector "##{MODAL} [role='dialog']", visible: true
-    assert_text "A short walkthrough"
+    assert_dialog_named "Watch video"
     assert_equal 1, mounted_frames
     assert_includes mounted_src, "youtube-nocookie.com/embed/dQw4w9WgXcQ"
     assert_modal_settled
@@ -60,7 +57,7 @@ class LandingVideoTest < ApplicationSystemTestCase
     assert_modal_fits
     save_shot("landing-video-modal-mobile")
 
-    find("##{MODAL} [aria-label='Close']").click
+    close_dialog_with_keyboard
 
     assert_equal 0, mounted_frames
     assert_no_selector "##{MODAL}", visible: true
@@ -73,7 +70,6 @@ class LandingVideoTest < ApplicationSystemTestCase
 
   test "a direct video file mounts and stops when the dialog closes" do
     @configuration.landing_video_url = "/media/intro.mp4"
-    @configuration.landing_video_title = nil
 
     visit recording_studio_early_access.landing_path
     assert_equal 0, page.evaluate_script("document.querySelectorAll('video').length")
@@ -118,8 +114,9 @@ class LandingVideoTest < ApplicationSystemTestCase
     shape = player_box
     assert_equal 1, shape["iframes"]
     assert_equal 0, shape["videos"]
-    assert_operator shape["ratio"], :>, 1
+    assert_landscape_fills(shape)
     assert_player_inside(shape)
+    assert_close_chip
     save_shot("desktop-landscape-video-modal")
 
     find("##{MODAL} [aria-label='Close']").click
@@ -132,8 +129,9 @@ class LandingVideoTest < ApplicationSystemTestCase
     assert_equal 0, shape["iframes"]
     assert_equal 1, shape["videos"]
     assert_equal PORTRAIT, shape["src"]
-    assert_operator shape["ratio"], :<, 0.7
+    assert_portrait_fills(shape)
     assert_player_inside(shape)
+    assert_close_chip
     save_shot("mobile-portrait-video-modal")
 
     page.execute_script("document.dispatchEvent(new Event('turbo:before-cache', { bubbles: true }))")
@@ -205,6 +203,13 @@ class LandingVideoTest < ApplicationSystemTestCase
         const player = dialog ? dialog.querySelector("iframe, video") : null
         const playerBox = player ? player.getBoundingClientRect() : { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }
         const dialogBox = dialog ? dialog.getBoundingClientRect() : { top: 0, bottom: 0, left: 0, right: 0 }
+        const style = dialog ? getComputedStyle(dialog) : { paddingTop: "", paddingRight: "", paddingBottom: "", paddingLeft: "", borderLeftWidth: "0", borderRightWidth: "0", borderTopWidth: "0", borderBottomWidth: "0" }
+        const body = dialog ? dialog.querySelector(".flat-pack-modal__body") : null
+        const bodyStyle = body ? getComputedStyle(body) : null
+        const borderLeft = parseFloat(style.borderLeftWidth) || 0
+        const borderRight = parseFloat(style.borderRightWidth) || 0
+        const borderTop = parseFloat(style.borderTopWidth) || 0
+        const borderBottom = parseFloat(style.borderBottomWidth) || 0
         return {
           iframes: document.querySelectorAll("iframe").length,
           videos: document.querySelectorAll("video").length,
@@ -220,10 +225,92 @@ class LandingVideoTest < ApplicationSystemTestCase
           dialogLeft: dialogBox.left,
           dialogRight: dialogBox.right,
           height: window.innerHeight,
-          width: window.innerWidth
+          width: window.innerWidth,
+          paddingTop: style.paddingTop,
+          paddingRight: style.paddingRight,
+          paddingBottom: style.paddingBottom,
+          paddingLeft: style.paddingLeft,
+          bodyPaddingTop: bodyStyle ? bodyStyle.paddingTop : "",
+          bodyPaddingRight: bodyStyle ? bodyStyle.paddingRight : "",
+          bodyPaddingBottom: bodyStyle ? bodyStyle.paddingBottom : "",
+          bodyPaddingLeft: bodyStyle ? bodyStyle.paddingLeft : "",
+          insetLeft: playerBox.left - (dialogBox.left + borderLeft),
+          insetRight: (dialogBox.right - borderRight) - playerBox.right,
+          insetTop: playerBox.top - (dialogBox.top + borderTop),
+          insetBottom: (dialogBox.bottom - borderBottom) - playerBox.bottom
         }
       })()
     JS
+  end
+
+  def assert_dialog_named(text)
+    named = page.evaluate_script(<<~JS)
+      (() => {
+        const dialog = document.querySelector("##{MODAL} [role='dialog']")
+        const id = dialog && dialog.getAttribute("aria-labelledby")
+        const label = id && document.getElementById(id)
+        if (!label) return { text: "", hidden: false }
+        const style = getComputedStyle(label)
+        return {
+          text: label.textContent.trim(),
+          hidden: style.position === "absolute" && parseFloat(style.width) <= 1
+        }
+      })()
+    JS
+    assert_equal text, named["text"]
+    assert named["hidden"], named.inspect
+  end
+
+  def assert_dialog_padding_none(box)
+    %w[paddingTop paddingRight paddingBottom paddingLeft bodyPaddingTop bodyPaddingRight bodyPaddingBottom bodyPaddingLeft].each do |key|
+      assert_equal "0px", box[key], "#{key} #{box.inspect}"
+    end
+  end
+
+  def assert_landscape_fills(box)
+    assert_dialog_padding_none(box)
+    assert_operator box["ratio"], :>, 1.7
+    assert_operator box["ratio"], :<, 1.85
+    assert_in_delta 0, box["insetLeft"], 2, box.inspect
+    assert_in_delta 0, box["insetRight"], 2, box.inspect
+    assert_in_delta 0, box["insetTop"], 2, box.inspect
+    assert_in_delta 0, box["insetBottom"], 2, box.inspect
+  end
+
+  def assert_portrait_fills(box)
+    assert_dialog_padding_none(box)
+    assert_operator box["ratio"], :>, 0.5
+    assert_operator box["ratio"], :<, 0.65
+    assert_in_delta 0, box["insetTop"], 2, box.inspect
+    assert_in_delta 0, box["insetBottom"], 2, box.inspect
+    assert_in_delta box["insetLeft"], box["insetRight"], 2, box.inspect
+  end
+
+  def assert_close_chip
+    chip = page.evaluate_script(<<~JS)
+      (() => {
+        const dialog = document.querySelector("##{MODAL} [role='dialog']")
+        const button = dialog.querySelector("button[aria-label='Close']")
+        const style = getComputedStyle(button)
+        const box = button.getBoundingClientRect()
+        const dialogBox = dialog.getBoundingClientRect()
+        return {
+          background: style.backgroundColor,
+          width: box.width,
+          height: box.height,
+          inside: box.top >= dialogBox.top - 1 && box.bottom <= dialogBox.bottom + 1 && box.left >= dialogBox.left - 1 && box.right <= dialogBox.right + 1
+        }
+      })()
+    JS
+    assert_operator chip["width"], :>, 20, chip.inspect
+    assert_operator chip["height"], :>, 20, chip.inspect
+    assert chip["inside"], chip.inspect
+    refute_match(/(?:,|\/)\s*0(?:\.0+)?\s*\)\z/, chip["background"].to_s)
+  end
+
+  def close_dialog_with_keyboard
+    assert_selector "##{MODAL} button[aria-label='Close']:focus"
+    page.driver.browser.switch_to.active_element.send_keys(:enter)
   end
 
   def assert_player_inside(box)

@@ -6,6 +6,10 @@ module RecordingStudioEarlyAccess
   class Engine < ::Rails::Engine
     isolate_namespace RecordingStudioEarlyAccess
 
+    initializer "recording_studio_early_access.deprecator" do |app|
+      app.deprecators[:recording_studio_early_access] = RecordingStudioEarlyAccess.deprecator
+    end
+
     class << self
       def apply_model_extensions(target)
         apply_extensions(target, extensions_for(:model, extension_keys_for(target)))

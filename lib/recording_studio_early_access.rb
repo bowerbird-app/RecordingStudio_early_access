@@ -13,6 +13,16 @@ module RecordingStudioEarlyAccess
       @configuration ||= Configuration.new
     end
 
+    def deprecator
+      @deprecator ||= ActiveSupport::Deprecation.new("2.0", "RecordingStudioEarlyAccess")
+    end
+
+    def deprecate_video_title!
+      deprecator.warn(
+        "The video dialog title setting does nothing. The dialog is named by the play button text."
+      )
+    end
+
     def configure
       yield(configuration) if block_given?
     end

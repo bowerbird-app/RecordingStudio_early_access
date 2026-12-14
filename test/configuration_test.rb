@@ -1,8 +1,11 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "active_support/testing/deprecation"
 
 class ConfigurationTest < Minitest::Test
+  include ActiveSupport::Testing::Deprecation
+
   def setup
     @configuration = RecordingStudioEarlyAccess::Configuration.new
   end
@@ -73,7 +76,23 @@ class ConfigurationTest < Minitest::Test
     assert_nil @configuration.landing_video_url
     assert_nil @configuration.landing_mobile_video_url
     assert_equal "Watch video", @configuration.landing_video_button_text
-    assert_nil @configuration.landing_video_title
+    refute_respond_to @configuration, :landing_video_title
+    refute_includes @configuration.to_h, :landing_video_title
+  end
+
+  def test_landing_video_title_setter_warns_and_stores_nothing
+    assert_deprecated(/play button text/, RecordingStudioEarlyAccess.deprecator) do
+      @configuration.landing_video_title = "A short walkthrough"
+    end
+
+    refute_respond_to @configuration, :landing_video_title
+    refute_includes @configuration.to_h, :landing_video_title
+
+    assert_deprecated(/play button text/, RecordingStudioEarlyAccess.deprecator) do
+      @configuration.merge!(landing_video_title: "Still ignored", "landing_video_title" => "Also ignored")
+    end
+
+    refute_includes @configuration.to_h, :landing_video_title
   end
 
   def test_merge_updates_landing_copy

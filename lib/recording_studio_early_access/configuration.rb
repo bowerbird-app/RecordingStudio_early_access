@@ -15,8 +15,7 @@ module RecordingStudioEarlyAccess
       landing_terms_label: "Terms & Conditions",
       landing_video_url: nil,
       landing_mobile_video_url: nil,
-      landing_video_button_text: "Watch video",
-      landing_video_title: nil
+      landing_video_button_text: "Watch video"
     }.freeze
 
     attr_accessor :enabled, *LANDING_DEFAULTS.keys
@@ -41,6 +40,10 @@ module RecordingStudioEarlyAccess
         enabled: enabled,
         hooks_registered: hooks.instance_variable_get(:@registry).transform_values(&:size)
       }.merge(LANDING_DEFAULTS.keys.index_with { |name| public_send(name) })
+    end
+
+    def landing_video_title=(_title)
+      RecordingStudioEarlyAccess.deprecate_video_title!
     end
 
     def merge!(hash)

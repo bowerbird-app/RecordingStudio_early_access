@@ -9,6 +9,7 @@ module RecordingStudioEarlyAccess
       def initialize(**overrides)
         super()
         @overrides = overrides.symbolize_keys
+        RecordingStudioEarlyAccess.deprecate_video_title! if @overrides.key?(:video_title)
       end
 
       def title
@@ -53,14 +54,6 @@ module RecordingStudioEarlyAccess
         read(:video_button_text).to_s.strip.presence || "Watch video"
       end
 
-      def video_title
-        read(:video_title).to_s.strip.presence
-      end
-
-      def accessible_video_title
-        video_title || video_button_text
-      end
-
       def play_button
         FlatPack::Button::Component.new(
           text: video_button_text,
@@ -73,9 +66,13 @@ module RecordingStudioEarlyAccess
       end
 
       def video_modal_options
-        options = { id: VIDEO_MODAL_ID, size: :xl, data: video_modal_data }
-        options[:title] = video_title if video_title.present?
-        options
+        {
+          id: VIDEO_MODAL_ID,
+          size: :xl,
+          padding: :none,
+          title: video_button_text,
+          data: video_modal_data
+        }
       end
 
       def video_modal_data

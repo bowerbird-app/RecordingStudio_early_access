@@ -23,5 +23,4 @@ RecordingStudioEarlyAccess.configure do |config|
   # Leave the mobile URL unset and the desktop video plays on every screen.
   # A direct .mp4 or .webm on the mobile URL uses a 9:16 frame.
   # config.landing_video_button_text = "Watch video"
-  # config.landing_video_title = "A short walkthrough"
 end

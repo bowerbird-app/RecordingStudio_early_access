@@ -9,11 +9,11 @@ People submit an email from a form you embed on a public page. The gem stores on
 Add the gem and the Recording Studio Admin stack to the host `Gemfile`. These gems are not on RubyGems:
 
 ```ruby
-gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.5.0"
+gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.6.0"
 gem "recording_studio_admin", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.1"
 gem "recording_studio_logs", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"
 gem "recording_studio_external_embed", github: "bowerbird-app/RecordingStudio_external_embed", tag: "v0.6.0"
-gem "flat_pack", github: "bowerbird-app/flatpack", tag: "v0.3.6"
+gem "flat_pack", github: "bowerbird-app/flatpack", tag: "v0.3.7"
 ```
 
 Then:
@@ -137,13 +137,12 @@ RecordingStudioEarlyAccess.configure do |config|
   config.landing_video_url = "https://www.youtube.com/watch?v=VIDEO_ID"
   config.landing_mobile_video_url = "https://www.youtube.com/shorts/VIDEO_ID"
   config.landing_video_button_text = "Watch video"
-  config.landing_video_title = "A short walkthrough"
 end
 ```
 
 The bundled image is `recording_studio_early_access/hero.jpg`. Leave `landing_background_image` unset to use it. A string is an asset path or a URL passed to `recording_studio_background_image`. A proc runs in the view. `nil` leaves the page on the normal surface. Privacy and terms URLs default to `nil`. A site name and logo belong on the host layout, not on this page.
 
-Leave both video settings unset and the page has no play button. `landing_video_url` is the wide-screen player. `landing_mobile_video_url` is the player for a screen up to 767px wide. Set only one and that player is used on every screen. Set both and the dialog mounts the player that matches the screen. One player is mounted when the dialog opens, and it is removed when the dialog closes. A YouTube or Vimeo URL is rendered by `recording_studio_external_embed`. YouTube Shorts and a portrait Vimeo video keep the ratio reported for that video. A direct `http`, `https`, or site path ending in `.mp4` or `.webm` uses the browser player. That file is 16:9 for `landing_video_url` and 9:16 for `landing_mobile_video_url`. Any other value is ignored. A portrait player is width-capped so the whole frame fits in the dialog. `landing_video_button_text` defaults to "Watch video". `landing_video_title` is the dialog heading. Leave the title unset and the heading is available to assistive tech without a second line on screen. A string is stored. A proc runs in the view, including a proc passed as a `Landing::Component` keyword (`video_url:` or `mobile_video_url:`).
+Leave both video settings unset and the page has no play button. `landing_video_url` is the wide-screen player. `landing_mobile_video_url` is the player for a screen up to 767px wide. Set only one and that player is used on every screen. Set both and the dialog mounts the player that matches the screen. One player is mounted when the dialog opens, and it is removed when the dialog closes. A YouTube or Vimeo URL is rendered by `recording_studio_external_embed`. YouTube Shorts and a portrait Vimeo video keep the ratio reported for that video. A direct `http`, `https`, or site path ending in `.mp4` or `.webm` uses the browser player. That file is 16:9 for `landing_video_url` and 9:16 for `landing_mobile_video_url`. Any other value is ignored. A portrait player is width-capped so the whole frame fits in the dialog. The video dialog has no padding, so the picture meets the rounded corners. `landing_video_button_text` defaults to "Watch video". That text names the video dialog for assistive technology and is not shown. `landing_video_title=` does nothing and logs a deprecation warning. `video_title:` on `Landing::Component` does the same. A string is stored. A proc runs in the view, including a proc passed as a `Landing::Component` keyword (`video_url:` or `mobile_video_url:`).
 
 You can change the page in three ways.
 
@@ -210,7 +209,7 @@ Registered addresses are not available on any public route.
 Tested with:
 
 - recording_studio v7.0.0
-- flat_pack v0.3.6 (`flat_pack >= 0.3.6` in the gemspec)
+- flat_pack v0.3.7 (`flat_pack >= 0.3.7` in the gemspec)
 - recording_studio_external_embed v0.6.0 (`>= 0.6.0`, `< 1.0` in the gemspec)
 - recording_studio_admin v2.25.1
 - recording_studio_logs v0.8.2
@@ -220,9 +219,20 @@ Tested with:
 - recording_studio_metrics v0.9.0
 - recording_studio_cache v0.7.0
 
-The gemspec allows Admin 2.x (`>= 2.15.0`, `< 3.0`). This app is tested with 2.25.1. That release accepts Flatpack 0.3.6.
+The gemspec allows Admin 2.x (`>= 2.15.0`, `< 3.0`). This app is tested with 2.25.1. That release accepts Flatpack 0.3.7.
 
 ## Upgrade
+
+### 1.6.0
+
+The video dialog has no padding. The picture meets the rounded corners. There is no heading. The play button text names the dialog for assistive technology and is not shown.
+
+From 1.5.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.6.0`.
+2. Point `flat_pack` at GitHub tag `v0.3.7`. The gemspec requires `flat_pack >= 0.3.7`.
+3. Leave Tailwind as it is. This release does not add utility classes. Rebuild with `bin/rails tailwindcss:build` only when you change early access classes in the host.
+4. Delete `config.landing_video_title` and `video_title:` on `Landing::Component`. The setter still runs and logs a deprecation warning. The dialog name is `landing_video_button_text`.
 
 ### 1.5.0
 
