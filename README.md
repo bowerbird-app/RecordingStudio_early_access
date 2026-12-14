@@ -9,11 +9,11 @@ People submit an email from a form you embed on a public page. The gem stores on
 Add the gem and the Recording Studio Admin stack to the host `Gemfile`. These gems are not on RubyGems:
 
 ```ruby
-gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.6.0"
+gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.7.0"
 gem "recording_studio_admin", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.1"
 gem "recording_studio_logs", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"
 gem "recording_studio_external_embed", github: "bowerbird-app/RecordingStudio_external_embed", tag: "v0.6.0"
-gem "flat_pack", github: "bowerbird-app/flatpack", tag: "v0.3.7"
+gem "flat_pack", github: "bowerbird-app/flatpack", tag: "v0.3.8"
 ```
 
 Then:
@@ -63,7 +63,7 @@ Render the component where a login or signup button would have been:
 <%= render RecordingStudioEarlyAccess::Signup::Component.new %>
 ```
 
-The email field and the button sit on one line on a wide screen and stack, each full width, on a narrow screen. Both are pills. The field uses the placeholder "Email address" and keeps that name for assistive technology, without a visible label.
+The email field and the button sit on one line on a wide screen and stack, each full width, on a narrow screen. Both are large pills. Flatpack's `size: :lg` sets that height on the field and the button. The field uses the placeholder "Email address" and keeps that name for assistive technology, without a visible label.
 
 The form posts inside a Turbo Frame, so the page does not reload. The host page needs Turbo, which Rails provides when `application.js` imports `@hotwired/turbo-rails`. A valid email, including one that was already submitted, opens a dialog. The title defaults to "You're on the list", and the success message is the sentence under it. Done, the close control, Escape, and the backdrop all dismiss the dialog. The form stays where it was, with the email field cleared. An empty or invalid email shows the error on the field and does not open the dialog. Submitting the same address twice stores one row and shows the same dialog.
 
@@ -119,7 +119,7 @@ root to: "recording_studio_early_access/landing#show"
 mount RecordingStudioEarlyAccess::Engine, at: "/early_access"
 ```
 
-The page uses Recording Studio's default layout, full width, and the bundled hero. The column is a title, one line of support, and the email field with its button. The title stays centered. The title, subtitle, and legal links use the backdrop text color. The email field keeps the normal surface color, so the address and its placeholder stay readable on the pill. The success dialog is Flatpack's modal. Opening it moves the dialog to the document body, so the title and the message use the modal surface color. Privacy and terms links sit at the bottom when their URLs are set. With neither URL set, that footer is left out.
+The page uses Recording Studio's default layout, full width, and the bundled hero. The column is a title, one line of support, and the same large email field with its button. The title stays centered. The title, subtitle, and legal links use the backdrop text color. The email field keeps the normal surface color, so the address and its placeholder stay readable on the pill. The success dialog is Flatpack's modal. Opening it moves the dialog to the document body, so the title and the message use the modal surface color. Privacy and terms links sit at the bottom when their URLs are set. With neither URL set, that footer is left out.
 
 Set the copy in the initializer. A string is used as stored. A proc runs in the view, so it can call a route helper. From the engine view, host routes go through `main_app`.
 
@@ -209,7 +209,7 @@ Registered addresses are not available on any public route.
 Tested with:
 
 - recording_studio v7.0.0
-- flat_pack v0.3.7 (`flat_pack >= 0.3.7` in the gemspec)
+- flat_pack v0.3.8 (`flat_pack >= 0.3.8` in the gemspec)
 - recording_studio_external_embed v0.6.0 (`>= 0.6.0`, `< 1.0` in the gemspec)
 - recording_studio_admin v2.25.1
 - recording_studio_logs v0.8.2
@@ -219,9 +219,21 @@ Tested with:
 - recording_studio_metrics v0.9.0
 - recording_studio_cache v0.7.0
 
-The gemspec allows Admin 2.x (`>= 2.15.0`, `< 3.0`). This app is tested with 2.25.1. That release accepts Flatpack 0.3.7.
+The gemspec allows Admin 2.x (`>= 2.15.0`, `< 3.0`). This app is tested with 2.25.1. That release accepts Flatpack 0.3.8.
 
 ## Upgrade
+
+### 1.7.0
+
+The email field and the submit button use Flatpack's large size. The widget and the landing page share that form.
+
+From 1.6.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.7.0`.
+2. Point `flat_pack` at GitHub tag `v0.3.8`. The gemspec requires `flat_pack >= 0.3.8`.
+3. Rebuild Tailwind with `bin/rails tailwindcss:build` so `px-[var(--control-padding-x-lg)]` and `py-[var(--control-padding-y-lg)]` are generated. If the host copied `flat_pack/application.css` by hand, copy it again so `.fp-control-size-lg` is present. Do not rerun `flat_pack:install` unless the host copied `variables.css` by hand. Copy `--control-padding-*`, `--control-font-size-*`, and `--control-line-height` if it did.
+
+`Signup::Component` arguments are unchanged. On a wide screen the field and the button still sit on one line. On a narrow screen they still stack, each full width.
 
 ### 1.6.0
 

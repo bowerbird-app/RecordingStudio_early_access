@@ -22,7 +22,8 @@
             aria: { label: "Email address" },
             error: error_message,
             required: true,
-            round: true
+            round: true,
+            size: :lg
           ) %>
         </div>
         <%= render FlatPack::Button::Component.new(
@@ -30,7 +31,8 @@
           style: :primary,
           type: "submit",
           class: "w-full sm:w-auto shrink-0",
-          round: true
+          round: true,
+          size: :lg
         ) %>
       </div>
     <% end %>
