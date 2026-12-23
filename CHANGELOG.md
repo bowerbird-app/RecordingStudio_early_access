@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.9.0
+
+When Recording Studio Notifications 0.32.0 or newer is loaded, a new early access signup sends the optional admin notice `early_access_signup`. The notice goes to admins, uses an optional root, and sits in the system category. Admins can keep each signup as its own notice, or group them daily, every other day, weekly, every two weeks, or monthly. The default cadence is individual. Duplicate and invalid submissions send nothing. A notice failure does not undo the stored email. Hosts without Notifications skip the notice. This gem does not depend on Notifications.
+
+Hosts that want grouped delivery turn it on with `RecordingStudioNotifications.configure { |c| c.rollup_delivery_enabled = true }` and run `recording_studio_notifications:deliver_rollups`. Each admin still chooses cadence on the Notifications settings screen.
+
+### Upgrade
+
+From 1.8.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.9.0`.
+2. Leave Notifications unloaded to keep 1.8.0 signup behavior. No new migration.
+3. To send the admin notice, load `recording_studio_notifications` 0.32.0 or newer and keep an AdminRoot that Notifications can resolve. Translate `recording_studio_early_access.notifications.early_access_signup` if the host adds a locale.
+4. To group notices, set `rollup_delivery_enabled` and schedule `recording_studio_notifications:deliver_rollups`.
+
+`Signup::Component` arguments are unchanged. Duplicate emails still store one row and still show the success dialog.
+
 ## 1.8.0
 
 The landing footer can show extra links above privacy and terms. `landing_footer_links` is an array of `{ label:, url: }` hashes. A string or a proc works for each label and URL. A blank label or URL is dropped. `Landing::Component` accepts `footer_links:` the same way it accepts the other landing overrides.

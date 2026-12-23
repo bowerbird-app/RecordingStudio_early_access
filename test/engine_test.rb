@@ -313,6 +313,26 @@ class EngineTest < Minitest::Test
     assert_equal [:ReportsController], RecordingStudioEarlyAccess::Engine.send(:extension_keys_for, plain)
   end
 
+  def test_signup_notifications_initializer_registers_on_to_prepare
+    to_prepare_blocks = []
+    config_stub = Object.new
+    config_stub.define_singleton_method(:to_prepare) do |&block|
+      to_prepare_blocks << block
+    end
+    registered = false
+
+    RecordingStudioEarlyAccess::Engine.stub(:config, config_stub) do
+      find_initializer("recording_studio_early_access.signup_notifications").block.call
+    end
+
+    RecordingStudioEarlyAccess::SignupNotifications.stub(:register!, -> { registered = true }) do
+      to_prepare_blocks.first.call
+    end
+
+    assert_equal 1, to_prepare_blocks.size
+    assert registered
+  end
+
   private
 
   def with_temporary_nested_constant(parent_name, child_name, value)

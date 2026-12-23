@@ -6,6 +6,7 @@ require "recording_studio_early_access/version"
 require "recording_studio_early_access/engine"
 require "recording_studio_early_access/configuration"
 require "recording_studio_early_access/landing_video"
+require "recording_studio_early_access/signup_notifications"
 
 module RecordingStudioEarlyAccess
   class << self

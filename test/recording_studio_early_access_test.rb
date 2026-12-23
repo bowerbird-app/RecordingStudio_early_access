@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioEarlyAccessTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "1.8.0", ::RecordingStudioEarlyAccess::VERSION
+    assert_equal "1.9.0", ::RecordingStudioEarlyAccess::VERSION
   end
 
   def test_engine_exists
@@ -18,6 +18,7 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     assert_includes gemspec, 'spec.add_dependency "recording_studio_external_embed", ">= 0.6.0", "< 1.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio", ">= 7.15.0", "< 8.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_admin", ">= 2.15.0", "< 3.0"'
+    refute_includes gemspec, "recording_studio_notifications"
     refute_includes gemspec, '"~> 4.2"'
   end
 
@@ -232,7 +233,12 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     assert_includes readme, "v0.6.0"
     assert_includes readme, "landing_video_url"
     assert_includes readme, "landing_mobile_video_url"
+    assert_includes readme, "v1.9.0"
     assert_includes readme, "v1.8.0"
+    assert_includes readme, "recording_studio_notifications"
+    assert_includes readme, "early_access_signup"
+    assert_includes readme, "rollup_delivery_enabled"
+    assert_includes readme, "recording_studio_notifications:deliver_rollups"
     assert_includes readme, "landing_footer_links"
     assert_includes readme, "landing_seo_title"
     assert_includes readme, "--form-control-round-radius"

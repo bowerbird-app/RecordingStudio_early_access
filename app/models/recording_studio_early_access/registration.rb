@@ -23,6 +23,7 @@ module RecordingStudioEarlyAccess
       return invalid_result(registration) unless registration.valid?
 
       registration.save!
+      notify_created!(registration)
       Result.new(status: :created, registration: registration, error: nil)
     rescue ActiveRecord::RecordNotUnique
       Result.new(status: :duplicate, registration: nil, error: nil)
@@ -52,6 +53,12 @@ module RecordingStudioEarlyAccess
 
       Result.new(status: :invalid, registration: registration, error: registration.errors[:email].first)
     end
-    private_class_method :invalid_result
+
+    def self.notify_created!(registration)
+      ActiveRecord.after_all_transactions_commit do
+        SignupNotifications.notify!(registration)
+      end
+    end
+    private_class_method :invalid_result, :notify_created!
   end
 end

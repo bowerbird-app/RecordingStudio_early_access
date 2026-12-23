@@ -135,9 +135,11 @@ module RecordingStudioEarlyAccess
       require "recording_studio_admin"
       require "recording_studio_early_access/admin"
 
-      config.to_prepare do
-        RecordingStudioEarlyAccess.register_admin!
-      end
+      config.to_prepare { RecordingStudioEarlyAccess.register_admin! }
+    end
+
+    initializer "recording_studio_early_access.signup_notifications" do
+      config.to_prepare { RecordingStudioEarlyAccess::SignupNotifications.register! }
     end
   end
 end
