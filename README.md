@@ -2,14 +2,14 @@
 
 Collect email addresses before launch, and review them in Recording Studio Admin.
 
-People submit an email from a form you embed on a public page. The gem stores one row per email address. It does not create accounts, send email, or change how people sign in.
+People submit an email from a form you embed on a public page. The gem stores one row per email address. It does not create accounts, send email to the person who signed up, or change how people sign in. When Recording Studio Notifications is loaded, a new signup can notify admins.
 
 ## Install
 
 Add the gem and the Recording Studio Admin stack to the host `Gemfile`. These gems are not on RubyGems:
 
 ```ruby
-gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.8.0"
+gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.9.0"
 gem "recording_studio", github: "bowerbird-app/RecordingStudio", tag: "v7.16.1"
 gem "recording_studio_admin", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.1"
 gem "recording_studio_logs", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"
@@ -211,6 +211,28 @@ pin_all_from RecordingStudioAdmin::Engine.root.join("app/javascript/recording_st
 
 Registered addresses are not available on any public route.
 
+## Admin signup notices
+
+Notifications is optional. Do not add it to this gem's gemspec. Load `recording_studio_notifications` 0.32.0 or newer in the host when admins should hear about a new signup.
+
+On boot the engine registers `early_access_signup` when Notifications responds to `notify_admin` and `register_notification_type`. The type is for admins, uses an optional root, and belongs to the system category. Available channels are the ones Notifications already registered, plus in-app, email, and push. The body uses the signup email.
+
+A new row calls `RecordingStudioNotifications.notify_admin` after the write commits. The idempotency key is `early-access-signup/<id>`. The notice links to the Early access admin screen when Admin can resolve `early_access_registrations`. A duplicate email, an invalid email, or a rolled-back write sends nothing. If `notify_admin` raises, the public signup still succeeds and the error is logged.
+
+Admins choose channels and cadence on the Notifications settings screen. Allowed cadences are individual, daily, every other day, weekly, every two weeks, and monthly. The default is individual. There is no required cadence. Hosts that want grouped delivery enable it and run the Notifications rollup task:
+
+```ruby
+RecordingStudioNotifications.configure do |config|
+  config.rollup_delivery_enabled = true
+end
+```
+
+```bash
+bin/rails recording_studio_notifications:deliver_rollups
+```
+
+Without Notifications, or without an AdminRoot that Notifications can resolve, signup still stores the email and writes no notice.
+
 ## Dependencies
 
 Tested with:
@@ -228,7 +250,22 @@ Tested with:
 
 The gemspec allows Admin 2.x (`>= 2.15.0`, `< 3.0`). This app is tested with 2.25.1. That release accepts Flatpack 0.3.8.
 
+Admin signup notices need Recording Studio Notifications `>= 0.32.0` when the host wants them. That gem is optional and is not a dependency of this gemspec.
+
 ## Upgrade
+
+### 1.9.0
+
+A new early access signup can notify admins through Recording Studio Notifications.
+
+From 1.8.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.9.0`.
+2. Leave Notifications unloaded to keep 1.8.0 signup behavior. No new migration.
+3. To send the admin notice, load `recording_studio_notifications` 0.32.0 or newer and keep an AdminRoot that Notifications can resolve.
+4. To group notices, set `RecordingStudioNotifications.configure { |c| c.rollup_delivery_enabled = true }` and run `recording_studio_notifications:deliver_rollups`.
+
+`Signup::Component` arguments are unchanged.
 
 ### 1.8.0
 

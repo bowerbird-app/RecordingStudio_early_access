@@ -9,6 +9,7 @@ This Rails app exists to validate early access in a real host application.
 - `Current.actor` wiring for Recording Studio events
 - An admin root plus seeded workspace, folder, and page recordables
 - Recording Studio Admin at `/admin`, including the Early access section
+- Optional admin signup notices. Dummy does not load Notifications. Tests stub that API.
 - Recording Studio default layout, FlatPack assets, and Tailwind source scanning
 - Mounted `RecordingStudio::Engine` route behavior inside a host app
 

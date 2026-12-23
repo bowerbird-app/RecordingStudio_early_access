@@ -1,0 +1,9 @@
+en:
+  recording_studio_early_access:
+    notifications:
+      early_access_signup:
+        label: "New early access signup"
+        description: "Notify admins when someone signs up for early access."
+        title: "New early access signup"
+        body: "%{email} signed up for early access."
+        trigger: "Sent when a new early access email signs up."
