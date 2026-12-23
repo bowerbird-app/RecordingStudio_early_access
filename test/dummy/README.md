@@ -32,7 +32,8 @@ The home page is public. Open `/admin` and sign in with:
 
 - `/` renders the early access form
 - `/bare` renders the same form with no heading, description, or card
-- `/recording_studio_early_access` is the public landing page. A valid email opens the success dialog on this page and on the embedded form.
+- `/recording_studio_early_access` is the public landing page. A valid email opens the success dialog on this page and on the embedded form. The footer shows Help, Press Center, Privacy Statement, and Terms & Conditions.
+- `/help` and `/press` are the dummy footer pages.
 - `/admin` opens Recording Studio Admin
 - `/recording_studio` redirects to `/`
 - `/users/sign_in` is the staff sign-in page

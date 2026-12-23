@@ -73,6 +73,9 @@ class ConfigurationTest < Minitest::Test
     assert_equal "Privacy Statement", @configuration.landing_privacy_label
     assert_nil @configuration.landing_terms_url
     assert_equal "Terms & Conditions", @configuration.landing_terms_label
+    assert_equal [], @configuration.landing_footer_links
+    assert_nil @configuration.landing_seo_title
+    assert_nil @configuration.landing_seo_description
     assert_nil @configuration.landing_video_url
     assert_nil @configuration.landing_mobile_video_url
     assert_equal "Watch video", @configuration.landing_video_button_text
@@ -123,6 +126,46 @@ class ConfigurationTest < Minitest::Test
     assert_equal "/assets/recording_studio_early_access/hero.jpg",
                  resolve_background(result.fetch(:landing_background_image))
     assert_equal "Privacy Statement", result.fetch(:landing_privacy_label)
+    assert_equal [], result.fetch(:landing_footer_links)
+    assert_nil result.fetch(:landing_seo_title)
+    assert_nil result.fetch(:landing_seo_description)
+  end
+
+  def test_landing_seo_copy_accepts_a_string_a_proc_or_nil
+    view = Object.new
+    view.define_singleton_method(:privacy_path) { "/privacy" }
+
+    assert_nil @configuration.resolve(:landing_seo_title, view)
+    assert_nil @configuration.resolve(:landing_seo_description, view)
+
+    @configuration.landing_seo_title = "Join the list"
+    @configuration.landing_seo_description = "We will write when it opens."
+    assert_equal "Join the list", @configuration.resolve(:landing_seo_title, view)
+    assert_equal "We will write when it opens.", @configuration.resolve(:landing_seo_description, view)
+
+    @configuration.landing_seo_title = -> { "List at #{privacy_path}" }
+    @configuration.landing_seo_description = -> { "Read #{privacy_path}" }
+    assert_equal "List at /privacy", @configuration.resolve(:landing_seo_title, view)
+    assert_equal "Read /privacy", @configuration.resolve(:landing_seo_description, view)
+
+    @configuration.landing_seo_title = nil
+    @configuration.landing_seo_description = nil
+    assert_nil @configuration.resolve(:landing_seo_title, view)
+    assert_nil @configuration.resolve(:landing_seo_description, view)
+  end
+
+  def test_landing_footer_links_store_hashes_with_string_or_symbol_keys
+    view = Object.new
+    @configuration.landing_footer_links = [
+      { label: "Help", url: "/help" },
+      { "label" => "Press Center", "url" => "/press" }
+    ]
+
+    stored = @configuration.resolve(:landing_footer_links, view)
+    assert_equal "Help", stored.first[:label]
+    assert_equal "/help", stored.first[:url]
+    assert_equal "Press Center", stored.last["label"]
+    assert_equal "/press", stored.last["url"]
   end
 
   def test_mobile_video_url_accepts_a_string_a_proc_or_nil

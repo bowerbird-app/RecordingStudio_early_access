@@ -83,10 +83,17 @@ module RecordingStudioEarlyAccess
       end
 
       def legal_links
-        [
-          legal_link(:privacy_url, :privacy_label),
-          legal_link(:terms_url, :terms_label)
-        ].compact
+        [legal_link(:privacy_url, :privacy_label), legal_link(:terms_url, :terms_label)].compact
+      end
+
+      def footer_links
+        Array(read(:footer_links)).filter_map do |entry|
+          next unless entry.respond_to?(:[])
+
+          url = resolved_link_text(entry[:url] || entry["url"])
+          label = resolved_link_text(entry[:label] || entry["label"])
+          { url: url, label: label } if url.present? && label.present?
+        end
       end
 
       def signup_component
@@ -117,6 +124,10 @@ module RecordingStudioEarlyAccess
         return if url.blank? || label.blank?
 
         { url: url, label: label }
+      end
+
+      def resolved_link_text(value)
+        (value.respond_to?(:call) ? helpers.instance_exec(&value) : value).to_s.strip
       end
     end
   end

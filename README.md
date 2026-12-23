@@ -9,11 +9,12 @@ People submit an email from a form you embed on a public page. The gem stores on
 Add the gem and the Recording Studio Admin stack to the host `Gemfile`. These gems are not on RubyGems:
 
 ```ruby
-gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.7.0"
+gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.8.0"
+gem "recording_studio", github: "bowerbird-app/RecordingStudio", tag: "v7.16.1"
 gem "recording_studio_admin", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.1"
 gem "recording_studio_logs", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"
 gem "recording_studio_external_embed", github: "bowerbird-app/RecordingStudio_external_embed", tag: "v0.6.0"
-gem "flat_pack", github: "bowerbird-app/flatpack", tag: "v0.3.8"
+gem "flat_pack", github: "bowerbird-app/flatpack", tag: "v0.5.19"
 ```
 
 Then:
@@ -119,7 +120,7 @@ root to: "recording_studio_early_access/landing#show"
 mount RecordingStudioEarlyAccess::Engine, at: "/early_access"
 ```
 
-The page uses Recording Studio's default layout, full width, and the bundled hero. The column is a title, one line of support, and the same large email field with its button. The title stays centered. The title, subtitle, and legal links use the backdrop text color. The email field keeps the normal surface color, so the address and its placeholder stay readable on the pill. The success dialog is Flatpack's modal. Opening it moves the dialog to the document body, so the title and the message use the modal surface color. Privacy and terms links sit at the bottom when their URLs are set. With neither URL set, that footer is left out.
+The page uses Recording Studio's default layout, full width, and the bundled hero. The column is a title, one line of support, and the same large email field with its button. The title stays centered. The title, subtitle, and footer links use the backdrop text color. The email field keeps the normal surface color, so the address and its placeholder stay readable on the pill. The success dialog is Flatpack's modal. Opening it moves the dialog to the document body, so the title and the message use the modal surface color. Footer links sit at the bottom when `landing_footer_links` has a label and a URL. Privacy and terms links sit under those when their URLs are set. With no footer links and neither legal URL set, that footer is left out.
 
 Set the copy in the initializer. A string is used as stored. A proc runs in the view, so it can call a route helper. From the engine view, host routes go through `main_app`.
 
@@ -134,13 +135,19 @@ RecordingStudioEarlyAccess.configure do |config|
   config.landing_terms_label = "Terms & Conditions"
   config.landing_privacy_url = -> { main_app.privacy_path }
   config.landing_terms_url = -> { main_app.terms_path }
+  config.landing_footer_links = [
+    { label: "Help", url: -> { main_app.help_path } },
+    { label: "Press Center", url: -> { main_app.press_path } }
+  ]
+  config.landing_seo_title = "Get early access"
+  config.landing_seo_description = "Be among the first to get access when we launch."
   config.landing_video_url = "https://www.youtube.com/watch?v=VIDEO_ID"
   config.landing_mobile_video_url = "https://www.youtube.com/shorts/VIDEO_ID"
   config.landing_video_button_text = "Watch video"
 end
 ```
 
-The bundled image is `recording_studio_early_access/hero.jpg`. Leave `landing_background_image` unset to use it. A string is an asset path or a URL passed to `recording_studio_background_image`. A proc runs in the view. `nil` leaves the page on the normal surface. Privacy and terms URLs default to `nil`. A site name and logo belong on the host layout, not on this page.
+The bundled image is `recording_studio_early_access/hero.jpg`. Leave `landing_background_image` unset to use it. A string is an asset path or a URL passed to `recording_studio_background_image`. A proc runs in the view. `nil` leaves the page on the normal surface. Privacy and terms URLs default to `nil`. `landing_footer_links` defaults to `[]`. Each entry is a hash with `label` and `url`. String or symbol keys both work. A label or URL can be a string or a proc. A blank label or URL drops that entry. `landing_seo_title` and `landing_seo_description` default to `nil`. When either is present and the host view responds to `seo_head_tags`, the landing view calls that helper with `canonical_url: "/"`. That helper ships with Recording Studio Publishable 1.14.0 or newer. This gem does not depend on Publishable. Leave both SEO settings unset and the head stays unchanged. A site name and logo belong on the host layout, not on this page.
 
 Leave both video settings unset and the page has no play button. `landing_video_url` is the wide-screen player. `landing_mobile_video_url` is the player for a screen up to 767px wide. Set only one and that player is used on every screen. Set both and the dialog mounts the player that matches the screen. One player is mounted when the dialog opens, and it is removed when the dialog closes. A YouTube or Vimeo URL is rendered by `recording_studio_external_embed`. YouTube Shorts and a portrait Vimeo video keep the ratio reported for that video. A direct `http`, `https`, or site path ending in `.mp4` or `.webm` uses the browser player. That file is 16:9 for `landing_video_url` and 9:16 for `landing_mobile_video_url`. Any other value is ignored. A portrait player is width-capped so the whole frame fits in the dialog. The video dialog has no padding, so the picture meets the rounded corners. `landing_video_button_text` defaults to "Watch video". That text names the video dialog for assistive technology and is not shown. `landing_video_title=` does nothing and logs a deprecation warning. `video_title:` on `Landing::Component` does the same. A string is stored. A proc runs in the view, including a proc passed as a `Landing::Component` keyword (`video_url:` or `mobile_video_url:`).
 
@@ -208,8 +215,8 @@ Registered addresses are not available on any public route.
 
 Tested with:
 
-- recording_studio v7.0.0
-- flat_pack v0.3.8 (`flat_pack >= 0.3.8` in the gemspec)
+- recording_studio v7.16.1 (`>= 7.15.0`, `< 8.0` in the gemspec)
+- flat_pack v0.5.19 (`flat_pack >= 0.5.19` in the gemspec)
 - recording_studio_external_embed v0.6.0 (`>= 0.6.0`, `< 1.0` in the gemspec)
 - recording_studio_admin v2.25.1
 - recording_studio_logs v0.8.2
@@ -222,6 +229,21 @@ Tested with:
 The gemspec allows Admin 2.x (`>= 2.15.0`, `< 3.0`). This app is tested with 2.25.1. That release accepts Flatpack 0.3.8.
 
 ## Upgrade
+
+### 1.8.0
+
+The landing footer can show extra links. Optional SEO tags use Publishable when that gem is loaded.
+
+From 1.7.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.8.0`.
+2. Point `recording_studio` at GitHub tag `v7.16.1` or another 7.15.0+ release below 8.0. The gemspec requires `recording_studio >= 7.15.0`, `< 8.0`. Core 7.15 reads `:document_title` for `<title>`.
+3. Point `flat_pack` at GitHub tag `v0.5.19`. The gemspec requires `flat_pack >= 0.5.19`. Core 7.16 requires that floor.
+4. Rebuild Tailwind with `bin/rails tailwindcss:build`.
+5. Set `landing_footer_links` when the page should show extra footer links. Pass `footer_links:` to `Landing::Component` to override the initializer.
+6. Set `landing_seo_title` or `landing_seo_description` when Publishable 1.14.0 or newer is loaded and the landing page should emit those tags.
+
+Leave the new settings unset to keep the 1.7.0 page and head. `Signup::Component` arguments are unchanged.
 
 ### 1.7.0
 

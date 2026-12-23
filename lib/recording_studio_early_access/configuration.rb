@@ -13,6 +13,9 @@ module RecordingStudioEarlyAccess
       landing_privacy_label: "Privacy Statement",
       landing_terms_url: nil,
       landing_terms_label: "Terms & Conditions",
+      landing_footer_links: [],
+      landing_seo_title: nil,
+      landing_seo_description: nil,
       landing_video_url: nil,
       landing_mobile_video_url: nil,
       landing_video_button_text: "Watch video"
