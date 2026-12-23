@@ -24,4 +24,6 @@ Rails.application.routes.draw do
   get "bare", to: "home#bare", as: :bare_signup
   get "privacy", to: "legal#privacy", as: :privacy
   get "terms", to: "legal#terms", as: :terms
+  get "help", to: "legal#help", as: :help
+  get "press", to: "legal#press", as: :press
 end

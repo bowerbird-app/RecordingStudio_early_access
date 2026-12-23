@@ -9,4 +9,10 @@ class LegalController < ApplicationController
 
   def terms
   end
+
+  def help
+  end
+
+  def press
+  end
 end

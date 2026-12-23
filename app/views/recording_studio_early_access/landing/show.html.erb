@@ -1,4 +1,16 @@
 <% recording_studio_page_width(:full) %>
 <% image = @landing.background_image(self) %>
 <% recording_studio_background_image(image) if image.present? %>
+<% seo_title = RecordingStudioEarlyAccess.configuration.resolve(:landing_seo_title, self).to_s.strip.presence %>
+<% seo_description = RecordingStudioEarlyAccess.configuration.resolve(:landing_seo_description, self).to_s.strip.presence %>
+<% if respond_to?(:seo_head_tags) && (seo_title.present? || seo_description.present?) %>
+  <% seo_tags = seo_head_tags(
+    canonical_url: "/",
+    title: seo_title,
+    description: seo_description
+  ) %>
+  <% content_for :head do %>
+    <%= seo_tags %>
+  <% end %>
+<% end %>
 <%= render @landing %>

@@ -63,7 +63,98 @@ class LandingComponentTest < ViewComponent::TestCase
 
     render_inline RecordingStudioEarlyAccess::Landing::Component.new(
       privacy_url: nil,
-      terms_url: ""
+      terms_url: "",
+      footer_links: []
+    )
+
+    refute_includes rendered_content, "<footer"
+    refute_includes rendered_content, "<nav"
+  end
+
+  test "footer links only render a Footer nav and omit Legal" do
+    render_inline RecordingStudioEarlyAccess::Landing::Component.new(
+      privacy_url: nil,
+      terms_url: nil,
+      footer_links: [
+        { label: "Help", url: "/help" },
+        { "label" => "Press Center", "url" => "/press" }
+      ]
+    )
+
+    assert_includes rendered_content, "<footer"
+    assert_includes rendered_content, 'aria-label="Footer"'
+    refute_includes rendered_content, 'aria-label="Legal"'
+    assert_includes rendered_content, 'href="/help"'
+    assert_includes rendered_content, "Help"
+    assert_includes rendered_content, 'href="/press"'
+    assert_includes rendered_content, "Press Center"
+  end
+
+  test "legal links only keep the Legal nav" do
+    render_inline RecordingStudioEarlyAccess::Landing::Component.new(
+      privacy_url: "/privacy",
+      terms_url: "/terms",
+      footer_links: []
+    )
+
+    assert_includes rendered_content, "<footer"
+    assert_includes rendered_content, 'aria-label="Legal"'
+    refute_includes rendered_content, 'aria-label="Footer"'
+    assert_includes rendered_content, 'href="/privacy"'
+    assert_includes rendered_content, 'href="/terms"'
+  end
+
+  test "footer and legal links render together in separate navs" do
+    render_inline RecordingStudioEarlyAccess::Landing::Component.new(
+      privacy_url: "/privacy",
+      terms_url: "/terms",
+      footer_links: [
+        { label: "Help", url: "/help" },
+        { label: "Press Center", url: "/press" }
+      ]
+    )
+
+    html = Nokogiri::HTML.fragment(rendered_content)
+    footer = html.at_css("footer")
+    footer_nav = footer.at_css('nav[aria-label="Footer"]')
+    legal_nav = footer.at_css('nav[aria-label="Legal"]')
+
+    assert footer
+    assert footer_nav
+    assert legal_nav
+    assert_equal "Help", footer_nav.at_css('a[href="/help"]').text.strip
+    assert_equal "Press Center", footer_nav.at_css('a[href="/press"]').text.strip
+    assert_equal "Privacy Statement", legal_nav.at_css('a[href="/privacy"]').text.strip
+    assert_equal "Terms & Conditions", legal_nav.at_css('a[href="/terms"]').text.strip
+  end
+
+  test "blank footer entries are dropped and procs resolve in the view" do
+    render_inline RecordingStudioEarlyAccess::Landing::Component.new(
+      privacy_url: nil,
+      terms_url: nil,
+      footer_links: [
+        { label: "Help", url: -> { "/help" } },
+        { label: -> { "Press Center" }, url: "/press" },
+        { label: "  ", url: "/blank-label" },
+        { label: "Missing URL", url: "" },
+        { label: "", url: "/blank" }
+      ]
+    )
+
+    assert_includes rendered_content, 'href="/help"'
+    assert_includes rendered_content, "Help"
+    assert_includes rendered_content, 'href="/press"'
+    assert_includes rendered_content, "Press Center"
+    refute_includes rendered_content, "/blank-label"
+    refute_includes rendered_content, "Missing URL"
+    refute_includes rendered_content, 'href="/blank"'
+  end
+
+  test "neither footer nor legal links omit the footer" do
+    render_inline RecordingStudioEarlyAccess::Landing::Component.new(
+      privacy_url: nil,
+      terms_url: nil,
+      footer_links: []
     )
 
     refute_includes rendered_content, "<footer"

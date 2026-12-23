@@ -2,9 +2,9 @@
 
 Copied addons start on Recording Studio 7.
 
-- Gemspec: `add_dependency "recording_studio", ">= 7.0", "< 8.0"`
-- Dummy GitHub tags: Recording Studio `v7.0.0`, Accessible `v0.44.1`, Trashable `v0.17.0`, Root Switchable `v0.16.0`, Metrics `v0.9.0`, Cache `v0.7.0`, FlatPack `v0.3.8`, External Embed `v0.6.0`
-- Root Gemfile pins Recording Studio `v7.0.0`, FlatPack `v0.3.8`, and External Embed `v0.6.0`. FlatPack and External Embed are not on RubyGems. The gemspec requires `flat_pack >= 0.3.8` and `recording_studio_external_embed >= 0.6.0`, `< 1.0`. Core 7 also depends on FlatPack.
+- Gemspec: `add_dependency "recording_studio", ">= 7.15.0", "< 8.0"`
+- Dummy GitHub tags: Recording Studio `v7.16.1`, Accessible `v0.44.1`, Trashable `v0.17.0`, Root Switchable `v0.16.0`, Metrics `v0.9.0`, Cache `v0.7.0`, FlatPack `v0.5.19`, External Embed `v0.6.0`
+- Root Gemfile pins Recording Studio `v7.16.1`, FlatPack `v0.5.19`, and External Embed `v0.6.0`. FlatPack and External Embed are not on RubyGems. The gemspec requires `flat_pack >= 0.5.19` and `recording_studio_external_embed >= 0.6.0`, `< 1.0`. Core 7.16 also depends on FlatPack `>= 0.5.19`.
 - Authenticated dummy layout: `recording_studio_layout`, which resolves to Recording Studio's default layout (FlatPack page layout and top nav)
 - Hooks and BaseService come from core. Do not copy them into a new addon.
 - Recordable declarations remain required

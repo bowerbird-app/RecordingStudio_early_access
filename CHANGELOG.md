@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.8.0
+
+The landing footer can show extra links above privacy and terms. `landing_footer_links` is an array of `{ label:, url: }` hashes. A string or a proc works for each label and URL. A blank label or URL is dropped. `Landing::Component` accepts `footer_links:` the same way it accepts the other landing overrides.
+
+The landing view can emit SEO tags when the host loads Recording Studio Publishable 1.14.0 or newer. Set `landing_seo_title` or `landing_seo_description`. The view then calls `seo_head_tags` with `canonical_url: "/"`. Leave both unset and the head stays as it was. This gem does not depend on Publishable.
+
+The gemspec requires Recording Studio `>= 7.15.0`, `< 8.0` and FlatPack `>= 0.5.19`. Core 7.15 reads `:document_title` for `<title>`. Core 7.16 requires FlatPack 0.5.19.
+
+### Upgrade
+
+From 1.7.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.8.0`.
+2. Point `recording_studio` at GitHub tag `v7.16.1` or any 7.15.0+ release below 8.0. The gemspec requires `>= 7.15.0`, `< 8.0`.
+3. Point `flat_pack` at GitHub tag `v0.5.19`. The gemspec requires `flat_pack >= 0.5.19`.
+4. Rebuild Tailwind with `bin/rails tailwindcss:build`.
+5. Set `landing_footer_links` when the landing page should show extra footer links. A string is stored. A proc runs in the view.
+6. Set `landing_seo_title` or `landing_seo_description` only when Publishable is loaded and the landing page should emit those tags. A string is stored. A proc runs in the view.
+
+`Signup::Component` arguments are unchanged. Privacy and terms links still render when their URLs are set.
+
 ## 1.7.0
 
 The public form's email field and submit button use Flatpack's large size. The embeddable widget and the landing page share that form.

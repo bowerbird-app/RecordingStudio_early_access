@@ -20,15 +20,26 @@
       <%= render signup_component %>
     </div>
   </div>
-  <% if legal_links.any? %>
-    <footer class="fp-on-backdrop pb-10 pt-8 text-center">
-      <nav aria-label="Legal" class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-        <% legal_links.each do |link| %>
-          <%= render FlatPack::Link::Component.new(href: link[:url], class: "text-sm text-inherit hover:underline") do %>
-            <%= link[:label] %>
+  <% if footer_links.any? || legal_links.any? %>
+    <footer class="fp-on-backdrop flex flex-col items-center gap-2 pb-10 pt-8 text-center">
+      <% if footer_links.any? %>
+        <nav aria-label="Footer" class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+          <% footer_links.each do |link| %>
+            <%= render FlatPack::Link::Component.new(href: link[:url], class: "text-sm text-inherit hover:underline") do %>
+              <%= link[:label] %>
+            <% end %>
           <% end %>
-        <% end %>
-      </nav>
+        </nav>
+      <% end %>
+      <% if legal_links.any? %>
+        <nav aria-label="Legal" class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+          <% legal_links.each do |link| %>
+            <%= render FlatPack::Link::Component.new(href: link[:url], class: "text-sm text-inherit hover:underline") do %>
+              <%= link[:label] %>
+            <% end %>
+          <% end %>
+        </nav>
+      <% end %>
     </footer>
   <% end %>
 </div>

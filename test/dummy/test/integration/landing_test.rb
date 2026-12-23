@@ -9,6 +9,7 @@ class LandingTest < ActionDispatch::IntegrationTest
     @previous_landing = RecordingStudioEarlyAccess::Configuration::LANDING_DEFAULTS.keys.index_with do |name|
       @configuration.public_send(name)
     end
+    @seo_head_tags_defined = ActionView::Base.method_defined?(:seo_head_tags)
     @configuration.enabled = true
   end
 
@@ -17,6 +18,7 @@ class LandingTest < ActionDispatch::IntegrationTest
     @previous_landing.each do |name, value|
       @configuration.public_send(:"#{name}=", value)
     end
+    remove_seo_head_tags_helper unless @seo_head_tags_defined
   end
 
   test "the mounted landing page is public and shows the hero form and legal links" do
@@ -157,6 +159,7 @@ class LandingTest < ActionDispatch::IntegrationTest
     @configuration.landing_background_image = nil
     @configuration.landing_privacy_url = nil
     @configuration.landing_terms_url = nil
+    @configuration.landing_footer_links = []
     @configuration.landing_title = "Join the list"
 
     get recording_studio_early_access.root_path
@@ -205,6 +208,65 @@ class LandingTest < ActionDispatch::IntegrationTest
     assert RecordingStudioEarlyAccess::Registration.exists?(email: email)
   end
 
+  test "configured footer links render with legal links" do
+    @configuration.landing_footer_links = [
+      { label: "Help", url: -> { main_app.help_path } },
+      { "label" => "Press Center", "url" => -> { main_app.press_path } }
+    ]
+
+    get recording_studio_early_access.landing_path
+
+    assert_response :success
+    assert_select "footer nav[aria-label=Footer] a[href=?]", "/help", text: "Help"
+    assert_select "footer nav[aria-label=Footer] a[href=?]", "/press", text: "Press Center"
+    assert_select "footer nav[aria-label=Legal] a[href=?]", "/privacy"
+    assert_select "footer nav[aria-label=Legal] a[href=?]", "/terms"
+  end
+
+  test "seo head tags fill the document title when the helper and seo copy are present" do
+    calls = []
+    define_seo_head_tags_helper(calls)
+    @configuration.landing_seo_title = "Join the early access list"
+    @configuration.landing_seo_description = -> { "Write-ups live at #{main_app.privacy_path}" }
+
+    get recording_studio_early_access.landing_path
+
+    assert_response :success
+    assert_equal 1, calls.size
+    assert_equal "/", calls.first[:canonical_url]
+    assert_equal "Join the early access list", calls.first[:title]
+    assert_equal "Write-ups live at /privacy", calls.first[:description]
+    assert_select "title", text: "Join the early access list"
+    assert_select "meta[name=description][content=?]", "Write-ups live at /privacy"
+  end
+
+  test "blank seo copy emits no extra head tags even when the helper is present" do
+    calls = []
+    define_seo_head_tags_helper(calls)
+    @configuration.landing_seo_title = nil
+    @configuration.landing_seo_description = "  "
+
+    get recording_studio_early_access.landing_path
+
+    assert_response :success
+    assert_empty calls
+    refute_includes response.body, 'rel="canonical"'
+    refute_includes response.body, 'name="robots"'
+  end
+
+  test "seo copy emits nothing extra when seo_head_tags is absent" do
+    @configuration.landing_seo_title = "Join the early access list"
+    @configuration.landing_seo_description = "We will write when it opens."
+
+    get recording_studio_early_access.landing_path
+
+    assert_response :success
+    refute ActionView::Base.method_defined?(:seo_head_tags)
+    refute_includes response.body, 'rel="canonical"'
+    refute_includes response.body, "Join the early access list"
+    assert_select "title", text: "Early access"
+  end
+
   test "sample privacy and terms pages are public" do
     get privacy_path
 
@@ -215,5 +277,22 @@ class LandingTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "Joining the list stores one email address."
+  end
+
+  private
+
+  def define_seo_head_tags_helper(calls)
+    ActionView::Base.define_method(:seo_head_tags) do |canonical_url:, title: nil, description: nil, **|
+      calls << { canonical_url: canonical_url, title: title, description: description }
+      content_for(:document_title, title) if title.present?
+      content_for(:seo_description, description) if description.present?
+      "".html_safe
+    end
+  end
+
+  def remove_seo_head_tags_helper
+    return unless ActionView::Base.method_defined?(:seo_head_tags)
+
+    ActionView::Base.remove_method(:seo_head_tags)
   end
 end

@@ -15,6 +15,14 @@ RecordingStudioEarlyAccess.configure do |config|
   # A Proc runs in the view. Host routes from the engine view use main_app.
   # config.landing_privacy_url = -> { main_app.privacy_path }
   # config.landing_terms_url = -> { main_app.terms_path }
+  # Footer links sit above privacy and terms. A blank label or URL is dropped.
+  # config.landing_footer_links = [
+  #   { label: "Help", url: -> { main_app.help_path } }
+  # ]
+  # Optional. Needs recording_studio_publishable 1.14.0 or newer for seo_head_tags.
+  # Leave both unset and the landing head stays unchanged.
+  # config.landing_seo_title = "Get early access"
+  # config.landing_seo_description = "Be among the first to get access when we launch."
   # Leave the video URL unset and the page has no play button.
   # A YouTube or Vimeo URL uses recording_studio_external_embed.
   # An http, https, or site path ending in .mp4 or .webm uses the browser player.
