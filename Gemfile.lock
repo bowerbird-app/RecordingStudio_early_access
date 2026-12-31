@@ -1,79 +1,90 @@
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio.git
-  revision: 82b5f6c01017e84d63e7db605c7ab4ecd3ddf876
-  tag: v7.16.1
+  revision: e46562bd27a417ef0d067a197c9a6fd4120513fd
+  tag: v7.17.0
   specs:
-    recording_studio (7.16.1)
+    recording_studio (7.17.0)
       flat_pack (>= 0.5.19)
       rails (>= 8.1.4.1)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_accessible.git
-  revision: 9f796a828e7231e0fc3f6d52c45a2137b227c7eb
-  tag: v0.44.1
+  revision: d7bae5191a9bcf51a7a2f282d182ea41d34a5c9a
+  tag: v0.71.0
   specs:
-    recording_studio_accessible (0.44.1)
+    recording_studio_accessible (0.71.0)
       rails (~> 8.1.0)
-      recording_studio (>= 7.0, < 8.0)
-      recording_studio_trashable (>= 0.17.0, < 1.0)
+      recording_studio (>= 7.7.0, < 8.0)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_admin.git
-  revision: e5725d6f40473125df056d8a92f64c0a776052d8
-  tag: v2.25.1
+  revision: 1b3d7a6f71c043a641b6ef65b07f74ae1def58a7
+  tag: v2.35.0
   specs:
-    recording_studio_admin (2.25.1)
-      flat_pack (>= 0.2.4)
+    recording_studio_admin (2.35.0)
+      flat_pack (>= 0.5.10)
       rails (~> 8.1.0)
       recording_studio (>= 7.0.0, < 8.0)
       recording_studio_accessible (>= 0.43.1, < 2.0)
       recording_studio_logs (>= 0.4.1, < 2.0)
+      recording_studio_orderable (>= 0.12.4, < 1.0)
       recording_studio_trashable (>= 0.16.1, < 2.0)
       view_component (>= 4.14, < 5)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_cache.git
-  revision: c5700000632d2554370f179da39a678082b9c3de
-  tag: v0.7.0
+  revision: b5d176f38105865f90033e4156775355bf8a6f3c
+  tag: v0.11.0
   specs:
-    recording_studio_cache (0.7.0)
+    recording_studio_cache (0.11.0)
       rails (>= 8.1.0)
       recording_studio (>= 7.0, < 8.0)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_external_embed.git
-  revision: 8e0d54260691ecf93c8db5dbf8c0f46128810cd3
-  tag: v0.6.0
+  revision: e0eaad39fa142001f01e183b71502d67160dc686
+  tag: v0.10.0
   specs:
-    recording_studio_external_embed (0.6.0)
+    recording_studio_external_embed (0.10.0)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_logs.git
-  revision: d48c413d8c1ad1acf0a9083c32d10d62c0ea8d8c
-  tag: v0.8.2
+  revision: 9720f3e0d349fc40329799315b4b187107b15960
+  tag: v0.10.0
   specs:
-    recording_studio_logs (0.8.2)
+    recording_studio_logs (0.10.0)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
       recording_studio_metrics (>= 0.9.0, < 1.0)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_metrics.git
-  revision: 765e395019b1814e88b4d9bb2f492dfcb38c67ec
-  tag: v0.9.0
+  revision: 9ccf4d8acacece8a5da5026b82f2043a5db2c69b
+  tag: v0.12.0
   specs:
-    recording_studio_metrics (0.9.0)
+    recording_studio_metrics (0.12.0)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
 
 GIT
-  remote: https://github.com/bowerbird-app/RecordingStudio_trashable.git
-  revision: f286625ad346d5ec03ba7916f9b6f23137a0f43d
-  tag: v0.17.0
+  remote: https://github.com/bowerbird-app/RecordingStudio_orderable.git
+  revision: 0db60638141e7c53006777c43614910e0e822af7
+  tag: v0.13.0
   specs:
-    recording_studio_trashable (0.17.0)
+    recording_studio_orderable (0.13.0)
+      flat_pack (>= 0.1.315)
+      rails (~> 8.1.0)
+      recording_studio (>= 7.0, < 8.0)
+      recording_studio_accessible (>= 0.44.0, < 1.0)
+
+GIT
+  remote: https://github.com/bowerbird-app/RecordingStudio_trashable.git
+  revision: 23e1f99f309d85203d1affa9e311cddb3957e6b5
+  tag: v1.4.0
+  specs:
+    recording_studio_trashable (1.4.0)
       flat_pack (>= 0.1.315)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
@@ -81,10 +92,10 @@ GIT
 
 GIT
   remote: https://github.com/bowerbird-app/flatpack.git
-  revision: 83da3ee5ab8d32d2c3aa26a388449c708b5473d9
-  tag: v0.5.19
+  revision: b833cd0c693bc3cdf9797195d9e46c81643a1d8c
+  tag: v0.5.42
   specs:
-    flat_pack (0.5.19)
+    flat_pack (0.5.42)
       pagy (~> 9.0)
       rails (>= 7.1, < 9)
       tailwind_merge (>= 1.5.2, < 2)
@@ -93,7 +104,7 @@ GIT
 PATH
   remote: .
   specs:
-    recording_studio_early_access (1.9.0)
+    recording_studio_early_access (1.10.0)
       csv
       flat_pack (>= 0.5.19)
       rails (~> 8.1.0)
@@ -188,8 +199,8 @@ GEM
     crass (1.0.10)
     csv (3.3.7)
     date (3.7.0)
-    debug (1.11.1)
-      irb (~> 1.10)
+    debug (1.13.3)
+      irb (~> 1.17)
       reline (>= 0.3.8)
     devise (5.0.4)
       bcrypt (~> 3.0)
@@ -239,21 +250,21 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     nio4r (2.7.5)
-    nokogiri (1.19.7-aarch64-linux-gnu)
+    nokogiri (1.20.0-aarch64-linux-gnu)
       racc (~> 1.4)
-    nokogiri (1.19.7-aarch64-linux-musl)
+    nokogiri (1.20.0-aarch64-linux-musl)
       racc (~> 1.4)
-    nokogiri (1.19.7-arm-linux-gnu)
+    nokogiri (1.20.0-arm-linux-gnu)
       racc (~> 1.4)
-    nokogiri (1.19.7-arm-linux-musl)
+    nokogiri (1.20.0-arm-linux-musl)
       racc (~> 1.4)
-    nokogiri (1.19.7-arm64-darwin)
+    nokogiri (1.20.0-arm64-darwin)
       racc (~> 1.4)
-    nokogiri (1.19.7-x86_64-darwin)
+    nokogiri (1.20.0-x86_64-darwin)
       racc (~> 1.4)
-    nokogiri (1.19.7-x86_64-linux-gnu)
+    nokogiri (1.20.0-x86_64-linux-gnu)
       racc (~> 1.4)
-    nokogiri (1.19.7-x86_64-linux-musl)
+    nokogiri (1.20.0-x86_64-linux-musl)
       racc (~> 1.4)
     orm_adapter (0.5.0)
     pagy (9.4.0)
@@ -265,7 +276,7 @@ GEM
       prettyprint
     prettyprint (0.2.1)
     prism (1.9.0)
-    puma (8.0.5)
+    puma (8.2.1)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (3.2.9)
@@ -312,7 +323,7 @@ GEM
       logger
       prism (>= 1.6.0)
       tsort
-    rdoc (8.1.0)
+    rdoc (8.2.0)
       erb
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
@@ -345,7 +356,7 @@ GEM
       rubocop-ast (>= 1.44.0, < 2.0)
     ruby-progressbar (1.13.0)
     securerandom (0.4.1)
-    simplecov (1.3.2)
+    simplecov (1.3.3)
     sin_lru_redux (2.5.3)
     sprockets (4.4.1)
       concurrent-ruby (~> 1.1)
@@ -392,18 +403,19 @@ PLATFORMS
 DEPENDENCIES
   debug
   devise
-  flat_pack!
+  flat_pack (~> 0.5)!
   minitest-mock
   puma
-  recording_studio!
-  recording_studio_accessible!
-  recording_studio_admin!
-  recording_studio_cache!
+  recording_studio (~> 7.17)!
+  recording_studio_accessible (~> 0.71)!
+  recording_studio_admin (~> 2.35)!
+  recording_studio_cache (~> 0.11)!
   recording_studio_early_access!
-  recording_studio_external_embed!
-  recording_studio_logs!
-  recording_studio_metrics!
-  recording_studio_trashable!
+  recording_studio_external_embed (~> 0.10)!
+  recording_studio_logs (~> 0.10)!
+  recording_studio_metrics (~> 0.12)!
+  recording_studio_orderable (~> 0.13)!
+  recording_studio_trashable (~> 1.4)!
   rubocop
   rubocop-rails
   simplecov
@@ -432,12 +444,12 @@ CHECKSUMS
   crass (1.0.10) sha256=2265b74cc2ed5ebce23a0253fc51041ed37049bd48ad9669d330fd1b036306f1
   csv (3.3.7) sha256=15a3f16f6628da8664d455eb634e7f22031bcf53044923caf56975109e71b9f8
   date (3.7.0) sha256=8676f1f164308c4c8f93d7123559f3b7ac05663e91d19787b1b511d7fa78cbd0
-  debug (1.11.1) sha256=2e0b0ac6119f2207a6f8ac7d4a73ca8eb4e440f64da0a3136c30343146e952b6
+  debug (1.13.3) sha256=21dacdbe35bcfca030f47f3c6c1888f20524e5afbf4195911f295e6e4eb218dd
   devise (5.0.4) sha256=d605f2b85854e74e56ee789e2d398702bc2d06e6bcd894717a670a3199c74cc1
   drb (2.3.0) sha256=f9565086a6f73af41499c3ccc051dc5211a8e085816eaae61802105cb42e6118
   erb (6.1.0) sha256=23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b
   erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9
-  flat_pack (0.5.19)
+  flat_pack (0.5.42)
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
   io-console (0.9.6) sha256=1df4aee1622ab6666cd0a5ae5ad9ccc77bddd32d6c3a325fa452011ef1e4b9c1
@@ -457,14 +469,14 @@ CHECKSUMS
   net-protocol (0.4.0) sha256=f9f90c8c6f64794a45160bf422177a336db12809de3beeeaa26b88fcd2e8c853
   net-smtp (0.5.2) sha256=35103cc04d6b2d94632f9928ede07483c24b70b9c0db1f231fea43909b678f3c
   nio4r (2.7.5) sha256=6c90168e48fb5f8e768419c93abb94ba2b892a1d0602cb06eef16d8b7df1dca1
-  nokogiri (1.19.7-aarch64-linux-gnu) sha256=8f5e15d299602456406e1f03a9f3456cceb33a0722811e818d2ee2214eb4c84a
-  nokogiri (1.19.7-aarch64-linux-musl) sha256=efe0c3602e6e54521bc21c681930ce5568e2d11203de17400710b2b3ca2e4cb4
-  nokogiri (1.19.7-arm-linux-gnu) sha256=7fd1907125691aa89e838cc91161761c758b4e17bb32f0dd9b5515a82cc759af
-  nokogiri (1.19.7-arm-linux-musl) sha256=28d0ff0c87b6bb2e56580323a6fb049d5d4a02b94f0958fdd47e9ac146991c77
-  nokogiri (1.19.7-arm64-darwin) sha256=f27d7f25f4873fbc3aa35a2cc2fb680c98555fec1925348da439d0869d541142
-  nokogiri (1.19.7-x86_64-darwin) sha256=508e81e8c5f84aaa240dce981bf1c43faae60808726f0ce7024ee92effc5cafe
-  nokogiri (1.19.7-x86_64-linux-gnu) sha256=25865ccb462f714e712fdf8906fde07849cb6704a808e3d629d75baa5af5dd3b
-  nokogiri (1.19.7-x86_64-linux-musl) sha256=464d1f3dfb0d53cf54c0c6a7e23e8e91cf68ec3cafc2b27dc4a7682f2d9bf546
+  nokogiri (1.20.0-aarch64-linux-gnu) sha256=373f9d2e4cae6369758d952cde1b148152d1f154870a8e0ca9e7d642c02dab26
+  nokogiri (1.20.0-aarch64-linux-musl) sha256=938630a907919a08f255e8781bed570ee63cc4bc8facfd2037e432d64d1da411
+  nokogiri (1.20.0-arm-linux-gnu) sha256=a0e279c9489d0cbc034765fd6ca4ec13828c31fca915c64e3b31e8d02edc3e40
+  nokogiri (1.20.0-arm-linux-musl) sha256=cad69eb9d9004451534323e6178b2d843df0649df2cc87e08a125194671d2f8b
+  nokogiri (1.20.0-arm64-darwin) sha256=754e5efe015fe36479de7199f6d52d9c4a8fe948307bdb132079bdae74c7a56a
+  nokogiri (1.20.0-x86_64-darwin) sha256=c1a2e40200ff7b4537e183afe944ecd175afc4b743cb3e3f1adcb01d7f9f3f79
+  nokogiri (1.20.0-x86_64-linux-gnu) sha256=541725837c5a65f43346eb557b2df7b4dbb5f30957c8b8d762fdcb2c1e513f56
+  nokogiri (1.20.0-x86_64-linux-musl) sha256=f42b6175627c577541b600f120265ab380bc3a71884a1d659caa2bb0918962d9
   orm_adapter (0.5.0) sha256=aa5d0be5d540cbb46d3a93e88061f4ece6a25f6e97d6a47122beb84fe595e9b9
   pagy (9.4.0) sha256=db3f2e043f684155f18f78be62a81e8d033e39b9f97b1e1a8d12ad38d7bce738
   parallel (2.2.0) sha256=e1059c5fd7b649558a0aec38a769f06a42942bdb40503d005a59c352fe011cd8
@@ -472,7 +484,7 @@ CHECKSUMS
   pp (0.6.4) sha256=dfcb0fce700c41456265922884f9fe195d7fbb0674a3578e6c0f69588e82b570
   prettyprint (0.2.1) sha256=d555d57ea6d7cf001d4774b693546a6bd88bec1e778ddffb5c60b68ceec4b7d4
   prism (1.9.0) sha256=7b530c6a9f92c24300014919c9dcbc055bf4cdf51ec30aed099b06cd6674ef85
-  puma (8.0.5) sha256=fdb7fee034abbe96ea169caf9940b6d9b412e3909656ea7efb84d855a290419a
+  puma (8.2.1) sha256=cc7dd32aa23331099407b3337600bc6e51612e6f7a0cc7d413f0e1e1fafed7b0
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
   rack (3.2.9) sha256=8235c1d08f0c461bedcff4413bbeba888173e5b09e1332ae951c98f0ee460dcc
   rack-session (2.1.2) sha256=595434f8c0c3473ae7d7ac56ecda6cc6dfd9d37c0b2b5255330aa1576967ffe8
@@ -485,16 +497,17 @@ CHECKSUMS
   rainbow (3.1.1) sha256=039491aa3a89f42efa1d6dec2fc4e62ede96eb6acd95e52f1ad581182b79bc6a
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
   rbs (4.3.0) sha256=b8d2b93b10b13599251ffc47545773b10856ca42be83b1339c743e28ed4c9ee0
-  rdoc (8.1.0) sha256=befc37880a5cfd36dcb176c748b5fd5ee39dd3536a75e81824e4972ce230f60a
-  recording_studio (7.16.1)
-  recording_studio_accessible (0.44.1)
-  recording_studio_admin (2.25.1)
-  recording_studio_cache (0.7.0)
-  recording_studio_early_access (1.9.0)
-  recording_studio_external_embed (0.6.0)
-  recording_studio_logs (0.8.2)
-  recording_studio_metrics (0.9.0)
-  recording_studio_trashable (0.17.0)
+  rdoc (8.2.0) sha256=c5dd59a5bec8d5eb2fda9e1de9fa9613576039ee42eaf73d209e2fb6cc67d70c
+  recording_studio (7.17.0)
+  recording_studio_accessible (0.71.0)
+  recording_studio_admin (2.35.0)
+  recording_studio_cache (0.11.0)
+  recording_studio_early_access (1.10.0)
+  recording_studio_external_embed (0.10.0)
+  recording_studio_logs (0.10.0)
+  recording_studio_metrics (0.12.0)
+  recording_studio_orderable (0.13.0)
+  recording_studio_trashable (1.4.0)
   regexp_parser (2.13.1) sha256=5aedb6b7c35688f51e86eef17a15374dfd287c83f4ca644b2c5f3ec50a33b44b
   reline (0.7.0) sha256=5b012d8e55dbf9d450f12bde2cf7d15ff546ae80b3f8f3b30e570d431815583d
   responders (3.2.1) sha256=c2772970cbda654c0e772d852e5a851e82cd8e96f5fa958650861ba75b8ffa84
@@ -503,7 +516,7 @@ CHECKSUMS
   rubocop-rails (2.38.0) sha256=6e2b7c532efa95e3050371bec20b8f5b025662acead8bc70ee31f0e3e6fa2f06
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
-  simplecov (1.3.2) sha256=2a22ec1759f1b8db60881a2e038758956fc69ef93ed669be0bde0678de6d0e85
+  simplecov (1.3.3) sha256=a24750402d426b580bcc84f65058b2e290bbc230b90122dbadc685af81a3a427
   sin_lru_redux (2.5.3) sha256=d9bcc184537cb0781cccfb283a18d36c5b820cf811b2637b398b55e98f4cecbd
   sprockets (4.4.1) sha256=fbd665edad0916de5c7abefef0fc616866a60c5e48ce2846f39ac3fc5df9e184
   sprockets-rails (3.5.2) sha256=a9e88e6ce9f8c912d349aa5401509165ec42326baf9e942a85de4b76dbc4119e

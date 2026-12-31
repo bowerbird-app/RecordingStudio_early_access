@@ -198,13 +198,13 @@ The `gem_template` helper provides access to all engine routes.
 
 ## RecordingStudio Host-App Check
 
-This template's dummy app uses Recording Studio `v7.16.1` (`>= 7.15.0, < 8.0` in the gemspec), FlatPack `v0.5.19` (`flat_pack >= 0.5.19` in the gemspec), and `recording_studio_external_embed` `v0.6.0` (`>= 0.6.0`, `< 1.0`). Keep `config.require_recordable_declarations = true` and declare every configured recordable with `recording_studio_recordable(...)`.
+This template's dummy app uses Recording Studio `v7.17.0` (`>= 7.15.0, < 8.0` in the gemspec), FlatPack `v0.5.42` (`flat_pack >= 0.5.19` in the gemspec), and `recording_studio_external_embed` `v0.10.0` (`>= 0.6.0`, `< 1.0`). Keep `config.require_recordable_declarations = true` and declare every configured recordable with `recording_studio_recordable(...)`.
 
 Look up a root with `RecordingStudio.root_recording_for(recordable)`. It returns `nil` when that recordable has no root. Create one with `RecordingStudio.create_root_recording!(recordable, actor:)`. Child recordings still need an explicit `parent_recording`. Set `config.authorize_write` so a present actor may write. Do not set `allow_unauthorized_writes`.
 
 Opt authenticated controllers in with `recording_studio_layout`. `RecordingStudio::UsesDefaultLayout`, `recording_studio/action_layout`, and `recording_studio_page_nav` are gone. The default layout is FlatPack's page layout. Put the page heading in `content_for :title` and back or close in `flat_pack_page_nav`. `recording_studio_page_nav_right` still fills the right side of the top nav.
 
-When Accessible is bundled, pin the dummy or host Gemfile to `v0.44.1` and pin `recording_studio_trashable` to `v0.17.0` with `require: false`. Set `config.access_management_actor_scope`. Run `bin/rails generate recording_studio:migrations` and `bin/rails generate recording_studio_accessible:migrations`, then `bin/rails db:migrate`. Do not hand-edit those tables. Core 6.9 adds `recording_studio_events.root_recording_id`. `events_query` no longer accepts `offset:`. Pass `cursor:` instead.
+When Accessible is bundled, pin the dummy or host Gemfile to `v0.71.0` and pin `recording_studio_trashable` to `v1.4.0` with `require: false`. Set `config.access_management_actor_scope`. Run `bin/rails generate recording_studio:migrations` and `bin/rails generate recording_studio_accessible:migrations`, then `bin/rails db:migrate`. Do not hand-edit those tables. Core 6.9 adds `recording_studio_events.root_recording_id`. `events_query` no longer accepts `offset:`. Pass `cursor:` instead.
 
 The root switcher page requires Accessible `:view` on the current root. Grant the first owner with `RecordingStudioAccessible.bootstrap_owner_access!(recording:, actor:)`. A host authorizer cannot skip that check.
 

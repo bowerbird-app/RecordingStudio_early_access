@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioEarlyAccessTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "1.9.0", ::RecordingStudioEarlyAccess::VERSION
+    assert_equal "1.10.0", ::RecordingStudioEarlyAccess::VERSION
   end
 
   def test_engine_exists
@@ -51,30 +51,33 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     root = File.read(File.expand_path("../Gemfile", __dir__))
     gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
 
-    assert_includes root, 'github: "bowerbird-app/flatpack", tag: "v0.5.19"'
-    assert_includes root, 'github: "bowerbird-app/RecordingStudio_external_embed", tag: "v0.6.0"'
-    assert_includes root, 'github: "bowerbird-app/RecordingStudio", tag: "v7.16.1"'
+    assert_includes root, '"~> 0.5", github: "bowerbird-app/flatpack", tag: "v0.5.42"'
+    assert_includes root, '"~> 0.10", github: "bowerbird-app/RecordingStudio_external_embed", tag: "v0.10.0"'
+    assert_includes root, '"~> 7.17", github: "bowerbird-app/RecordingStudio", tag: "v7.17.0"'
     refute_includes root, 'tag: "v4.7.1"'
 
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio", tag: "v7.16.1"'
+    assert_includes gemfile, '"~> 7.17", github: "bowerbird-app/RecordingStudio", tag: "v7.17.0"'
     refute_includes gemfile, 'tag: "v4.7.1"'
     refute_includes gemfile, 'tag: "v4.7.0"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.44.1"'
+    assert_includes gemfile, '"~> 0.71", github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.71.0"'
     refute_includes gemfile, 'tag: "v0.18.0"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_trashable", tag: "v0.17.0", require: false'
-    refute_includes gemfile, 'tag: "v0.11.0"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_root_switchable", tag: "v0.16.0"'
-    refute_includes gemfile, 'tag: "v0.10.0"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.9.0"'
+    assert_includes gemfile, '"~> 1.4", github: "bowerbird-app/RecordingStudio_trashable"'
+    assert_includes gemfile, 'tag: "v1.4.0", require: false'
+    refute_includes gemfile, 'tag: "v0.17.0"'
+    assert_includes gemfile, '"~> 0.23", github: "bowerbird-app/RecordingStudio_root_switchable", tag: "v0.23.0"'
+    refute_includes gemfile, 'tag: "v0.16.0"'
+    assert_includes gemfile, '"~> 0.12", github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.12.0"'
     refute_includes gemfile, 'tag: "v0.3.1"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_cache", tag: "v0.7.0"'
+    assert_includes gemfile, '"~> 0.11", github: "bowerbird-app/RecordingStudio_cache", tag: "v0.11.0"'
     refute_includes gemfile, 'tag: "v0.5.0"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.1"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"'
-    assert_includes root, 'github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.1"'
-    assert_includes root, 'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"'
-    assert_includes gemfile, 'github: "bowerbird-app/flatpack", tag: "v0.5.19"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_external_embed", tag: "v0.6.0"'
+    assert_includes gemfile, '"~> 2.35", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.35.0"'
+    assert_includes gemfile, '"~> 0.13", github: "bowerbird-app/RecordingStudio_orderable", tag: "v0.13.0"'
+    assert_includes gemfile, '"~> 0.10", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.10.0"'
+    assert_includes root, '"~> 2.35", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.35.0"'
+    assert_includes root, '"~> 0.13", github: "bowerbird-app/RecordingStudio_orderable", tag: "v0.13.0"'
+    assert_includes root, '"~> 0.10", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.10.0"'
+    assert_includes gemfile, '"~> 0.5", github: "bowerbird-app/flatpack", tag: "v0.5.42"'
+    assert_includes gemfile, '"~> 0.10", github: "bowerbird-app/RecordingStudio_external_embed", tag: "v0.10.0"'
     refute_includes gemfile, 'tag: "v0.1.331"'
     refute_includes gemfile, "recording_studio/v3.0.0"
     refute_includes gemfile, "allow_unauthorized_writes"
@@ -225,14 +228,15 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     assert_includes readme, "RecordingStudioEarlyAccess.enabled?"
     assert_includes readme, "Signup::Component"
     assert_includes readme, "create_root_recording!"
-    assert_includes readme, "v7.16.1"
-    assert_includes readme, "v0.5.19"
+    assert_includes readme, "v7.17.0"
+    assert_includes readme, "v0.5.42"
     assert_includes readme, "flat_pack >= 0.5.19"
     assert_includes readme, "size: :lg"
     assert_includes readme, "recording_studio_external_embed"
-    assert_includes readme, "v0.6.0"
+    assert_includes readme, "v0.10.0"
     assert_includes readme, "landing_video_url"
     assert_includes readme, "landing_mobile_video_url"
+    assert_includes readme, "v1.10.0"
     assert_includes readme, "v1.9.0"
     assert_includes readme, "v1.8.0"
     assert_includes readme, "recording_studio_notifications"
@@ -243,7 +247,8 @@ class RecordingStudioEarlyAccessTest < Minitest::Test
     assert_includes readme, "landing_seo_title"
     assert_includes readme, "--form-control-round-radius"
     assert_includes readme, "v2.19.1"
-    assert_includes readme, "v0.8.2"
+    assert_includes readme, "v2.35.0"
+    assert_includes readme, "v0.10.0"
     assert_includes readme, "bin/rails generate flat_pack:install"
     assert_includes readme, "Get early access"
     assert_includes readme, "card: false"

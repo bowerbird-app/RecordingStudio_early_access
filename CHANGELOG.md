@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.10.0
+
+Development and dummy Gemfiles pin Recording Studio gems and FlatPack to the current latest tags, with `~> major.minor` constraints. Gemspec floors stay `flat_pack >= 0.5.19`, `recording_studio >= 7.15.0`, `< 8.0`, `recording_studio_admin >= 2.15.0`, `< 3.0`, and `recording_studio_external_embed >= 0.6.0`, `< 1.0`. These pins are development and test dependencies. Runtime dependency floors do not change.
+
+Root Gemfile: `flat_pack` `~> 0.5` at `v0.5.42` (was `v0.5.19`), `recording_studio` `~> 7.17` at `v7.17.0` (was `v7.16.1`), `recording_studio_accessible` `~> 0.71` at `v0.71.0` (was `v0.44.1`), `recording_studio_admin` `~> 2.35` at `v2.35.0` (was `v2.25.1`), `recording_studio_cache` `~> 0.11` at `v0.11.0` (was `v0.7.0`), `recording_studio_external_embed` `~> 0.10` at `v0.10.0` (was `v0.6.0`), `recording_studio_logs` `~> 0.10` at `v0.10.0` (was `v0.8.2`), `recording_studio_metrics` `~> 0.12` at `v0.12.0` (was `v0.9.0`), `recording_studio_trashable` `~> 1.4` at `v1.4.0` (was `v0.17.0`), and `recording_studio_orderable` `~> 0.13` at `v0.13.0` (new git pin; Admin 2.34+ requires it and it is not on RubyGems).
+
+Dummy Gemfile: the same Recording Studio and FlatPack tags, plus `recording_studio_root_switchable` `~> 0.23` at `v0.23.0` (was `v0.16.0`) and `recording_studio_orderable` `~> 0.13` at `v0.13.0`.
+
+`view_component` stays `4.25.0`.
+
+### Upgrade
+
+From 1.9.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.10.0`.
+2. Point the host GitHub pins at the tags listed above. The gemspec floors stay the same.
+3. Hosts that load Recording Studio Admin 2.34 or newer also pin `recording_studio_orderable` at GitHub tag `v0.13.0`. Admin 2.35.0 keeps the `last_30_days` label; no extra host action is required for that label.
+4. No new early access migration.
+
+`Signup::Component` arguments are unchanged.
+
+Security: lockfile-only dependency updates (root: `nokogiri` 1.19.7 → 1.20.0, `puma` 8.0.5 → 8.2.1, `rdoc` 8.1.0 → 8.2.0, `simplecov` 1.3.2 → 1.3.3, `debug` 1.11.1 → 1.13.3; dummy: `bootsnap` 1.26.0 → 1.27.1, `kamal` 2.12.0 → 2.13.0, `nokogiri` 1.19.7 → 1.20.0, `puma` 8.0.5 → 8.2.1, `rdoc` 8.1.0 → 8.2.0, `debug` 1.11.1 → 1.13.3).
+
 ## 1.9.0
 
 When Recording Studio Notifications 0.32.0 or newer is loaded, a new early access signup sends the optional admin notice `early_access_signup`. The notice goes to admins, uses an optional root, and sits in the system category. Admins can keep each signup as its own notice, or group them daily, every other day, weekly, every two weeks, or monthly. The default cadence is individual. Duplicate and invalid submissions send nothing. A notice failure does not undo the stored email. Hosts without Notifications skip the notice. This gem does not depend on Notifications.
