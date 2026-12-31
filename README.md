@@ -9,12 +9,13 @@ People submit an email from a form you embed on a public page. The gem stores on
 Add the gem and the Recording Studio Admin stack to the host `Gemfile`. These gems are not on RubyGems:
 
 ```ruby
-gem "recording_studio_early_access", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.9.0"
-gem "recording_studio", github: "bowerbird-app/RecordingStudio", tag: "v7.16.1"
-gem "recording_studio_admin", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.1"
-gem "recording_studio_logs", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"
-gem "recording_studio_external_embed", github: "bowerbird-app/RecordingStudio_external_embed", tag: "v0.6.0"
-gem "flat_pack", github: "bowerbird-app/flatpack", tag: "v0.5.19"
+gem "recording_studio_early_access", "~> 1.10", github: "bowerbird-app/RecordingStudio_early_access", tag: "v1.10.0"
+gem "recording_studio", "~> 7.17", github: "bowerbird-app/RecordingStudio", tag: "v7.17.0"
+gem "recording_studio_admin", "~> 2.35", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.35.0"
+gem "recording_studio_orderable", "~> 0.13", github: "bowerbird-app/RecordingStudio_orderable", tag: "v0.13.0"
+gem "recording_studio_logs", "~> 0.10", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.10.0"
+gem "recording_studio_external_embed", "~> 0.10", github: "bowerbird-app/RecordingStudio_external_embed", tag: "v0.10.0"
+gem "flat_pack", "~> 0.5", github: "bowerbird-app/flatpack", tag: "v0.5.42"
 ```
 
 Then:
@@ -237,22 +238,38 @@ Without Notifications, or without an AdminRoot that Notifications can resolve, s
 
 Tested with:
 
-- recording_studio v7.16.1 (`>= 7.15.0`, `< 8.0` in the gemspec)
-- flat_pack v0.5.19 (`flat_pack >= 0.5.19` in the gemspec)
-- recording_studio_external_embed v0.6.0 (`>= 0.6.0`, `< 1.0` in the gemspec)
-- recording_studio_admin v2.25.1
-- recording_studio_logs v0.8.2
-- recording_studio_accessible v0.44.1
-- recording_studio_trashable v0.17.0
-- recording_studio_root_switchable v0.16.0
-- recording_studio_metrics v0.9.0
-- recording_studio_cache v0.7.0
+- recording_studio v7.17.0 (`>= 7.15.0`, `< 8.0` in the gemspec)
+- flat_pack v0.5.42 (`flat_pack >= 0.5.19` in the gemspec)
+- recording_studio_external_embed v0.10.0 (`>= 0.6.0`, `< 1.0` in the gemspec)
+- recording_studio_admin v2.35.0
+- recording_studio_orderable v0.13.0
+- recording_studio_logs v0.10.0
+- recording_studio_accessible v0.71.0
+- recording_studio_trashable v1.4.0
+- recording_studio_root_switchable v0.23.0
+- recording_studio_metrics v0.12.0
+- recording_studio_cache v0.11.0
 
-The gemspec allows Admin 2.x (`>= 2.15.0`, `< 3.0`). This app is tested with 2.25.1. That release accepts Flatpack 0.3.8.
+The gemspec allows Admin 2.x (`>= 2.15.0`, `< 3.0`). This app is tested with 2.35.0. Admin 2.34 and newer need `recording_studio_orderable`.
 
 Admin signup notices need Recording Studio Notifications `>= 0.32.0` when the host wants them. That gem is optional and is not a dependency of this gemspec.
 
 ## Upgrade
+
+### 1.10.0
+
+Development and dummy pins moved to the current Recording Studio and FlatPack tags. Gemspec floors stay the same.
+
+From 1.9.0:
+
+1. Point `recording_studio_early_access` at GitHub tag `v1.10.0`.
+2. Point `recording_studio` at GitHub tag `v7.17.0` or another 7.15.0+ release below 8.0. The gemspec requires `recording_studio >= 7.15.0`, `< 8.0`.
+3. Point `flat_pack` at GitHub tag `v0.5.42`. The gemspec requires `flat_pack >= 0.5.19`.
+4. Point `recording_studio_admin` at GitHub tag `v2.35.0` and pin `recording_studio_orderable` at GitHub tag `v0.13.0`. Admin 2.34 and newer require Orderable.
+5. Point `recording_studio_external_embed` at GitHub tag `v0.10.0`. The gemspec requires `>= 0.6.0`, `< 1.0`.
+6. Rebuild Tailwind with `bin/rails tailwindcss:build`.
+
+`Signup::Component` arguments are unchanged.
 
 ### 1.9.0
 

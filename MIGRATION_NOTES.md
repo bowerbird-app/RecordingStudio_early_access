@@ -4,10 +4,10 @@
 
 - Ruby 3.3 or newer
 - Rails 8.1 or newer
-- Recording Studio 7 (`>= 7.15.0, < 8.0` in the gemspec; dummy GitHub tag `v7.16.1`)
-- Accessible dummy tag `v0.44.1`, Trashable dummy tag `v0.17.0` (`require: false`), Root Switchable dummy tag `v0.16.0`, Metrics dummy tag `v0.9.0`, and Cache dummy tag `v0.7.0`
-- FlatPack `v0.5.19` in the root Gemfile and the dummy Gemfile. The gemspec requires `flat_pack >= 0.5.19`
-- `recording_studio_external_embed` `v0.6.0` (`>= 0.6.0`, `< 1.0` in the gemspec) for the optional landing video
+- Recording Studio 7 (`>= 7.15.0, < 8.0` in the gemspec; dummy GitHub tag `v7.17.0`)
+- Accessible dummy tag `v0.71.0`, Trashable dummy tag `v1.4.0` (`require: false`), Root Switchable dummy tag `v0.23.0`, Metrics dummy tag `v0.12.0`, Cache dummy tag `v0.11.0`, and Orderable dummy tag `v0.13.0`
+- FlatPack `v0.5.42` in the root Gemfile and the dummy Gemfile. The gemspec requires `flat_pack >= 0.5.19`
+- `recording_studio_external_embed` `v0.10.0` (`>= 0.6.0`, `< 1.0` in the gemspec) for the optional landing video
 - Public RubyGems and GitHub access for dependency installation
 
 ## Verification
